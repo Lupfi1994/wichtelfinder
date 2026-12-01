@@ -681,7 +681,8 @@ function legal(kind) {
       <h2>Wichtelgruppen</h2><p>Namen, E-Mail-Adressen und die Auslosung einer Wichtelgruppe werden nur im Browser der organisierenden Person gespeichert. Jede eingeladene Person erhält einen Link, in dem nur ihr eigener Name, der gezogene Name und die Gruppendetails kodiert sind. Es werden keine Daten an einen Server übertragen; E-Mails werden über das eigene Mailprogramm verschickt.</p>
       <h2>Geteilte Wunschlisten</h2><p>Beim Teilen wird der Inhalt der Liste direkt im Link kodiert. Nur Personen, denen du den Link schickst, können die Liste sehen.</p>
       <h2>Amazon-Partnerprogramm</h2><p>Diese Seite nimmt am Amazon EU-Partnerprogramm teil. Wenn du auf einen Amazon-Link klickst, kann Amazon Cookies setzen, um die Herkunft der Bestellung nachzuvollziehen. Details findest du in der Datenschutzerklärung von Amazon.</p>
-      <h2>Hosting</h2><p>[Angaben zu deinem Hosting-Anbieter ergänzen]</p>`}
+      <h2>Hosting</h2><p>Diese Website wird über GitHub Pages bereitgestellt (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). GitHub ist unter dem EU-US Data Privacy Framework zertifiziert. Details: <a class="link" href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+      <h2>Verantwortlicher</h2><p>Siehe <a class="link" href="#/impressum">Impressum</a>.</p>`}
   </div>`;
 }
 
