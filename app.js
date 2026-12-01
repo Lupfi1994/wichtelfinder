@@ -8,6 +8,10 @@ const interestName = Object.fromEntries(INTERESTS.map(([id, e, n]) => [id, n]));
 const tint = p => TINTS[p.i[0]] || '#F4EBDD';
 
 const amzSearch = q => `https://${CONFIG.domain}/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(CONFIG.tag)}`;
+// Suchbegriff passend zu Geschlecht/Alter: {Damen|Herren} → Damen, Herren, Mädchen, Jungen, Kinder oder leer
+const qText = (p, g = '', age = 0) => p.q.replace(/\{([^|}]*)\|([^}]*)\}/, (_, w, m) =>
+  age && age < 14 && w === 'Damen' ? (g === 'w' ? 'Mädchen' : g === 'm' ? 'Jungen' : 'Kinder') : g === 'w' ? w : g === 'm' ? m : '').replace(/\s+/g, ' ').trim();
+const amzFor = (p, o = {}) => amzSearch(qText(p, o.g, o.age));
 function amzFromUrl(raw) {
   let url;
   try { url = new URL(raw.trim()); } catch { return null; }
@@ -51,7 +55,7 @@ const WL = {
 };
 function itemView(it) {
   const p = it.pid && byId[it.pid];
-  if (p) return { title: p.n, emoji: p.e, link: amzSearch(p.q), tint: tint(p), note: it.note };
+  if (p) return { title: p.n, emoji: p.e, link: amzFor(p), tint: tint(p), note: it.note };
   return { title: it.title || 'Amazon-Artikel', emoji: it.emoji || '🎁', link: it.url || amzSearch(it.q || it.title), tint: '#F4EBDD', note: it.note };
 }
 function updateBadge() {
@@ -69,19 +73,20 @@ function shareUrl() {
 }
 
 /* ===== Product Card ===== */
+const art = p => `<div class="art" aria-hidden="true"><span class="art-main">${p.e}</span>${p.x ? `<span class="art-acc">${p.x}</span>` : ''}</div>`;
 function card(p, opts = {}) {
   const on = WL.has(p.id);
   return `<article class="card" style="--tint:${tint(p)};animation-delay:${(opts.i || 0) * 40}ms">
-    <div class="card-art"><span>${p.e}</span>
+    <div class="card-art">${art(p)}
       ${opts.match ? `<div class="match">${opts.match}% Match</div>` : ''}
       <button class="fav ${on ? 'on' : ''}" data-fav="${p.id}" aria-label="${on ? 'Von Wunschliste entfernen' : 'Auf die Wunschliste'}" title="Auf die Wunschliste">${ICON.heart}</button>
     </div>
     <div class="card-body">
-      <div class="card-meta"><span class="chip">${BUDGETS[p.b]}</span>${(opts.why || p.i.slice(0, 1).map(i => interestName[i])).slice(0, 2).map(w => `<span class="chip green">${esc(w)}</span>`).join('')}</div>
+      <div class="card-meta"><span class="chip">ca. ${p.pr} €</span>${(opts.why || p.i.slice(0, 1).map(i => interestName[i])).slice(0, 2).map(w => `<span class="chip green">${esc(w)}</span>`).join('')}</div>
       <h3>${esc(p.n)}</h3>
       <p>${esc(p.d)}</p>
     </div>
-    <div class="card-actions"><a class="btn btn-amz btn-sm" href="${amzSearch(p.q)}" target="_blank" rel="sponsored noopener">Bei Amazon ansehen ${ICON.ext}</a></div>
+    <div class="card-actions"><a class="btn btn-amz btn-sm" href="${amzFor(p, opts)}" target="_blank" rel="sponsored noopener">Bei Amazon ansehen ${ICON.ext}</a></div>
   </article>`;
 }
 
@@ -95,7 +100,7 @@ document.addEventListener('click', e => {
 
 /* ===== Views ===== */
 function home() {
-  const picks = ['aermeldecke', 'escape', 'duschlautsprecher', 'kraeuter', 'ruehrtasse', 'sternenprojektor', 'rubbelkarte', 'socken'].map(id => byId[id]);
+  const picks = ['aermeldecke', 'escape', 'weihnachtspulli', 'kraeuter', 'riesengummibaer', 'sternenprojektor', 'rubbelkarte', 'socken'].map(id => byId[id]);
   app.innerHTML = `
   <section class="hero"><div class="wrap hero-grid">
     <div>
@@ -111,7 +116,7 @@ function home() {
     <div class="hero-art" aria-hidden="true">
       <div class="hero-blob"></div>
       <div class="hero-gift">🎁</div>
-      <div class="float f1"><div class="em" style="background:#FBE3D6">🧦</div><div><b>Kuschelsocken</b><small>bis 15 € · passt immer</small></div></div>
+      <div class="float f1"><div class="em" style="background:#FBE3D6">🧦</div><div><b>Kuschelsocken</b><small>ca. 10 € · passt immer</small></div></div>
       <div class="float f2"><div class="em" style="background:#FCEBC9">🔐</div><div><b>Escape-Spiel</b><small>98 % Match</small></div></div>
       <div class="float f3"><div class="em" style="background:#DDEFD9">🌿</div><div><b>Kräutergarten</b><small>♥ auf 3 Wunschlisten</small></div></div>
     </div>
@@ -146,35 +151,58 @@ function home() {
 /* ----- Quiz ----- */
 const QUESTIONS = [
   { id: 'anlass', t: 'Wofür wichtelst du?', opts: [['weihnachten', '🎄', 'Weihnachten'], ['buero', '💼', 'Büro-Wichteln'], ['freunde', '🥂', 'Freundeskreis'], ['familie', '🏡', 'Familie'], ['spass', '🤪', 'Spaß-Wichteln'], ['sonst', '✨', 'Anderer Anlass']] },
+  { id: 'wer', type: 'who', t: 'Wen beschenkst du?', sub: 'Damit wir nach Alter und Geschlecht filtern können.' },
   { id: 'person', t: 'Wie gut kennst du die Person?', opts: [['gut', '💛', 'Sehr gut'], ['etwas', '🙂', 'Ganz gut'], ['kaum', '🤷', 'Kaum']] },
-  { id: 'alter', t: 'Wie alt ist die Person ungefähr?', opts: [['k', '🧒', 'Kind (bis 12)'], ['t', '🧑‍🎤', 'Teenager'], ['a', '🧑', '18–55 Jahre'], ['s', '🧓', 'Über 55']] },
-  { id: 'budget', t: 'Wie hoch ist euer Budget?', opts: [[1, '🪙', 'bis 15 €'], [2, '💶', 'bis 30 €'], [3, '💰', 'bis 50 €'], [4, '💎', 'Darf mehr sein']] },
+  { id: 'budget', t: 'Wie hoch ist euer Budget?', opts: [[10, '🪙', 'bis 10 €'], [15, '💶', 'bis 15 €'], [20, '💵', 'bis 20 €'], [30, '💰', 'bis 30 €'], [50, '💳', 'bis 50 €'], [999, '💎', 'Darf mehr sein']] },
   { id: 'interessen', multi: true, t: 'Wofür begeistert sich die Person?', sub: 'Wähle so viele, wie du magst – oder überspringe die Frage.', opts: INTERESTS },
   { id: 'stil', t: 'Welcher Geschenk-Vibe passt?', opts: [['lustig', '😂', 'Lustig'], ['praktisch', '🧰', 'Praktisch'], ['gemuetlich', '🧣', 'Gemütlich'], ['edel', '✨', 'Besonders']] }
 ];
-let quiz = { step: 0, a: { interessen: [] } };
+const GENDERS = [['w', '👩', 'Frau'], ['m', '👨', 'Mann'], ['', '🧑', 'Egal / divers']];
+const AGE_QUICK = [[6, 'Kind'], [15, 'Teen'], [25, '20er'], [35, '30er'], [45, '40er'], [55, '50er'], [70, '60+']];
+const ageLabel = n => n < 13 ? 'Kind' : n < 18 ? 'Teenager' : n < 60 ? 'Erwachsen' : 'Ab 60';
+const ageText = n => (n >= 90 ? '90+' : n) + ' Jahre';
+const genderLabel = (g, age) => g === 'w' ? (age < 18 ? ['👧', 'Mädchen'] : ['👩', 'Frau']) : g === 'm' ? (age < 18 ? ['👦', 'Junge'] : ['👨', 'Mann']) : ['🧑', 'Egal / divers'];
+const newQuiz = () => ({ step: 0, a: { interessen: [], g: null, age: 30 } });
+let quiz = newQuiz();
 
 function quizView() {
-  const q = QUESTIONS[quiz.step];
-  const val = quiz.a[q.id];
+  const q = QUESTIONS[quiz.step], A = quiz.a;
+  const val = A[q.id];
   const pct = Math.round((quiz.step / QUESTIONS.length) * 100);
+  const body = q.type === 'who'
+    ? `<div class="options seg">${GENDERS.map(([v]) => { const [e, l] = genderLabel(v, A.age); return `<button class="opt ${A.g === v ? 'on' : ''}" data-g="${v}"><span class="em">${e}</span><span class="gl">${l}</span></button>`; }).join('')}</div>
+      <div class="age-box">
+        <div class="age-head"><span class="age-q">Alter</span><span class="age-val"><b id="age-n"></b> <small id="age-l"></small></span></div>
+        <input type="range" id="age" class="range" min="1" max="90" step="1" value="${A.age}" aria-label="Alter in Jahren">
+        <div class="age-quick">${AGE_QUICK.map(([n, l]) => `<button class="pill" data-age="${n}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="quiz-next"><button class="btn btn-primary" data-next>Weiter →</button></div>`
+    : `<div class="options ${q.opts.length > 6 ? 'many' : ''}">${q.opts.map(([v, e, l]) => {
+        const on = q.multi ? val.includes(v) : val === v;
+        return `<button class="opt ${on ? 'on' : ''}" data-v="${v}"><span class="em">${e}</span>${l}</button>`;
+      }).join('')}</div>
+      ${q.multi ? `<div class="quiz-next"><button class="btn btn-primary" data-next>${val.length ? 'Weiter →' : 'Überspringen →'}</button></div>` : ''}`;
   app.innerHTML = `<div class="quiz">
     <div class="progress"><div style="width:${pct}%"></div></div>
     <div class="quiz-top"><button class="back" ${quiz.step ? '' : 'hidden'} data-back>← Zurück</button><span>Frage ${quiz.step + 1} von ${QUESTIONS.length}</span></div>
-    <div class="q">
-      <h1>${q.t}</h1>${q.sub ? `<p class="sub">${q.sub}</p>` : ''}
-      <div class="options ${q.opts.length > 6 ? 'many' : ''}">
-        ${q.opts.map(([v, e, l]) => {
-          const on = q.multi ? val.includes(v) : val === v;
-          return `<button class="opt ${on ? 'on' : ''}" data-v="${v}"><span class="em">${e}</span>${l}</button>`;
-        }).join('')}
-      </div>
-      ${q.multi ? `<div class="quiz-next"><button class="btn btn-primary" data-next>${val.length ? 'Weiter →' : 'Überspringen →'}</button></div>` : ''}
-    </div>
+    <div class="q"><h1>${q.t}</h1>${q.sub ? `<p class="sub">${q.sub}</p>` : ''}${body}</div>
   </div>`;
-  requestAnimationFrame(() => { $('.progress div').style.width = Math.round(((quiz.step + (val && !q.multi ? 1 : 0)) / QUESTIONS.length) * 100) + '%'; });
+  requestAnimationFrame(() => { const bar = $('.progress div'); if (bar) bar.style.width = Math.round(((quiz.step + (val != null && !q.multi ? 1 : 0)) / QUESTIONS.length) * 100) + '%'; });
 
-  $$('.opt').forEach(b => b.onclick = () => {
+  if (q.type === 'who') {
+    const r = $('#age');
+    const upd = () => {
+      const n = +r.value; A.age = n;
+      $('#age-n').textContent = ageText(n); $('#age-l').textContent = ageLabel(n);
+      r.style.setProperty('--p', ((n - 1) / 89 * 100) + '%');
+      $$('[data-age]').forEach(b => b.classList.toggle('on', +b.dataset.age === n));
+      $$('[data-g]').forEach(b => { const [e, l] = genderLabel(b.dataset.g, n); b.querySelector('.em').textContent = e; b.querySelector('.gl').textContent = l; });
+    };
+    r.oninput = upd; upd();
+    $$('[data-age]').forEach(b => b.onclick = () => { r.value = b.dataset.age; upd(); });
+    $$('[data-g]').forEach(b => b.onclick = () => { A.g = b.dataset.g; $$('[data-g]').forEach(o => o.classList.toggle('on', o === b)); });
+  }
+  $$('[data-v]').forEach(b => b.onclick = () => {
     const v = q.id === 'budget' ? +b.dataset.v : b.dataset.v;
     if (q.multi) {
       const arr = quiz.a[q.id];
@@ -183,7 +211,7 @@ function quizView() {
       $('[data-next]').textContent = arr.length ? 'Weiter →' : 'Überspringen →';
     } else {
       quiz.a[q.id] = v;
-      $$('.opt').forEach(o => o.classList.toggle('on', o === b));
+      $$('[data-v]').forEach(o => o.classList.toggle('on', o === b));
       setTimeout(nextStep, 220);
     }
   });
@@ -196,82 +224,116 @@ function nextStep() {
 }
 
 function scoreProduct(p, a) {
-  if (p.b > a.budget || !p.a.includes(a.alter)) return null;
+  const g = a.g || '';
+  if (p.pr > a.budget || a.age < p.lo || a.age > p.hi) return null;
+  if ((p.g === 'W' && g !== 'w') || (p.g === 'M' && g !== 'm')) return null;
   let s = 0; const why = [];
   const hits = p.i.filter(i => a.interessen.includes(i));
   s += hits.length * 5; hits.forEach(h => why.push(interestName[h]));
   if (p.v.includes(a.stil)) { s += 3; why.push(VIBES[a.stil]); }
+  if (g && p.g.toLowerCase() === g) s += 2; else if (g && p.g) s -= 2.5;
   if (p.u && (a.person === 'kaum' || a.anlass === 'buero')) { s += 3; why.push('Passt immer'); }
   if (a.anlass === 'spass' && p.v.includes('lustig')) s += 3;
   if ((a.anlass === 'weihnachten' || a.anlass === 'familie') && p.v.includes('gemuetlich')) s += 1;
   if (a.person === 'gut' && !p.u) s += 1;
-  if (p.b === a.budget) s += 1.5; else if (p.b === a.budget - 1) s += .75;
+  const r = a.budget >= 999 ? p.pr / 60 : p.pr / a.budget;
+  s += r >= .6 ? 1.5 : r >= .35 ? .75 : 0;
   return { p, s: s + Math.random() * .5, why };
 }
 function results() {
   let a;
   try { a = JSON.parse(sessionStorage.getItem('ww_quiz')); } catch {}
-  if (!a) { location.hash = '#/quiz'; return; }
+  if (!a || a.age == null) { location.hash = '#/quiz'; return; }
   const scored = PRODUCTS.map(p => scoreProduct(p, a)).filter(Boolean).sort((x, y) => y.s - x.s);
-  const top = scored.slice(0, 12);
-  const max = Math.max(...top.map(x => x.s), 1);
+  const max = Math.max(...scored.slice(0, 12).map(x => x.s), 1);
   const q = id => QUESTIONS.find(x => x.id === id).opts.find(o => o[0] === a[id]);
-  const chips = [q('anlass'), q('alter'), q('budget'), q('stil')].filter(Boolean).map(o => `${o[1]} ${o[2]}`)
+  const gen = a.g != null && [a.g, ...genderLabel(a.g, a.age)];
+  const chips = [q('anlass'), gen, [0, '🎂', ageText(a.age)], q('budget'), q('stil')].filter(Boolean).map(o => `${o[1]} ${o[2]}`)
     .concat(a.interessen.map(i => interestName[i]));
+  const kidWord = a.g === 'w' ? 'Mädchen' : a.g === 'm' ? 'Jungen' : '';
+  const who = a.age < 13 ? kidWord || 'Kinder' : a.age < 18 ? 'Teenager ' + kidWord : a.g === 'w' ? 'Frauen' : a.g === 'm' ? 'Männer' : '';
+  const more = ['Wichtelgeschenk', who.trim(), ...a.interessen.slice(0, 2).map(i => interestName[i])].filter(Boolean).join(' ');
 
-  app.innerHTML = `<div class="wrap" style="padding:48px 24px 40px">
+  app.innerHTML = `<div class="wrap results">
     <div class="results-head">
-      <span class="eyebrow"><span class="dot"></span>${top.length} Ideen gefunden</span>
+      <span class="eyebrow"><span class="dot"></span>${scored.length} passende Ideen</span>
       <h1>Diese Geschenke passen am besten</h1>
       <div class="summary">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-      <div class="hero-cta" style="justify-content:center"><a href="#/quiz" class="btn btn-ghost btn-sm" data-restart>↺ Quiz neu starten</a><a href="#/ideen" class="btn btn-ghost btn-sm">Alle Ideen durchstöbern</a></div>
+      <div class="hero-cta center"><a href="#/quiz" class="btn btn-ghost btn-sm">↺ Quiz neu starten</a><a href="#/ideen" class="btn btn-ghost btn-sm">Alle Ideen durchstöbern</a></div>
     </div>
-    ${top.length ? `<div class="grid">${top.map((x, i) => card(x.p, { i, why: x.why.length ? x.why : undefined, match: Math.round(68 + 31 * (x.s / max)) })).join('')}</div>`
+    ${scored.length ? `<div class="grid" id="res"></div><div class="more-wrap"><button class="btn btn-ghost" id="more">Weitere Ideen anzeigen</button></div>`
       : `<div class="empty"><div class="big">🔍</div>Für diese Kombination haben wir leider nichts gefunden. Versuch es mit einem höheren Budget.</div>`}
     <div class="panel" style="margin-top:40px;text-align:center">
       <h2>Nicht das Richtige dabei?</h2>
       <p class="hint" style="margin-bottom:16px">Durchsuche direkt den Amazon-Katalog mit passenden Stichworten.</p>
-      <a class="btn btn-primary btn-sm" target="_blank" rel="sponsored noopener" href="${amzSearch(['Wichtelgeschenk', ...a.interessen.slice(0, 2).map(i => interestName[i])].join(' '))}">Auf Amazon weitersuchen ${ICON.ext}</a>
+      <a class="btn btn-primary btn-sm" target="_blank" rel="sponsored noopener" href="${amzSearch(more)}">Auf Amazon weitersuchen ${ICON.ext}</a>
     </div>
   </div>`;
-  $('[data-restart]').onclick = () => { quiz = { step: 0, a: { interessen: [] } }; };
+  if (!scored.length) return;
+  let shown = 0;
+  const add = () => {
+    $('#res').insertAdjacentHTML('beforeend', scored.slice(shown, shown + 12).map((x, i) => card(x.p, { g: a.g || '', age: a.age, i, why: x.why.length ? x.why : undefined, match: Math.round(68 + 31 * Math.min(1, Math.max(0, x.s) / max)) })).join(''));
+    shown += 12; $('#more').hidden = shown >= scored.length;
+  };
+  $('#more').onclick = add; add();
 }
 
 /* ----- Ideen ----- */
-const ideasState = { q: '', interest: '', budget: 0, vibe: '' };
+const WHO = [['', 'Für alle'], ['w', 'Für sie'], ['m', 'Für ihn'], ['k', 'Für Kinder'], ['t', 'Für Teenager'], ['s', 'Ab 60']];
+const whoOk = (p, w) => w === 'w' ? !/m/i.test(p.g) : w === 'm' ? !/w/i.test(p.g) : w === 'k' ? p.lo <= 8 && p.hi >= 6 : w === 't' ? p.lo <= 15 && p.hi >= 15 : w === 's' ? p.lo <= 60 && p.hi >= 70 : true;
+const whoOpts = w => w === 'w' || w === 'm' ? { g: w } : w === 'k' ? { age: 8 } : {};
+const ideasState = { q: '', interest: '', budget: 0, vibe: '', who: '', sort: '' };
 function ideen() {
+  const S = ideasState;
+  const sel = (id, list, cur) => `<select class="select" id="${id}">${list.map(([k, v]) => `<option value="${k}" ${String(k) === String(cur) ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>Geschenkideen</h1><p>Handverlesene Ideen fürs Wichteln. Tippe auf das Herz, um etwas auf deine Wunschliste zu setzen.</p></div>
+    <div class="page-head"><h1>Geschenkideen</h1><p>${PRODUCTS.length} handverlesene Ideen fürs Wichteln. Tippe auf das Herz, um etwas auf deine Wunschliste zu setzen.</p></div>
     <div class="filters">
       <div class="filter-row">
-        <label class="search">${ICON.search}<input id="f-q" placeholder="Suchen, z. B. Socken, Kaffee, Spiel …" value="${esc(ideasState.q)}"></label>
-        <select class="select" id="f-b"><option value="0">Jedes Budget</option>${Object.entries(BUDGETS).map(([k, v]) => `<option value="${k}" ${+k === ideasState.budget ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        <select class="select" id="f-v"><option value="">Jeder Stil</option>${Object.entries(VIBES).map(([k, v]) => `<option value="${k}" ${k === ideasState.vibe ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <label class="search">${ICON.search}<input id="f-q" type="search" placeholder="Suchen, z. B. Socken, Kaffee, Spiel …" value="${esc(S.q)}"></label>
+        <div class="selects">
+          ${sel('f-w', WHO, S.who)}
+          ${sel('f-b', [[0, 'Jedes Budget'], ...PRICE_STEPS.map(x => [x, `bis ${x} €`]), [51, 'über 50 €']], S.budget)}
+          ${sel('f-v', [['', 'Jeder Stil'], ...Object.entries(VIBES)], S.vibe)}
+          ${sel('f-s', [['', 'Empfohlen'], ['pa', 'Preis aufsteigend'], ['pd', 'Preis absteigend']], S.sort)}
+        </div>
       </div>
-      <div class="pills"><button class="pill ${!ideasState.interest ? 'on' : ''}" data-i="">Alle</button>${INTERESTS.map(([id, e, n]) => `<button class="pill ${ideasState.interest === id ? 'on' : ''}" data-i="${id}">${e} ${n}</button>`).join('')}</div>
+      <div class="pills"><button class="pill ${!S.interest ? 'on' : ''}" data-i="">Alle</button>${INTERESTS.map(([id, e, n]) => `<button class="pill ${S.interest === id ? 'on' : ''}" data-i="${id}">${e} ${n}</button>`).join('')}</div>
     </div>
     <div class="count" id="count"></div>
     <div class="grid" id="ideas"></div>
+    <div class="more-wrap"><button class="btn btn-ghost" id="more">Mehr Ideen anzeigen</button></div>
     <div class="section" style="padding-bottom:0"><div class="panel" style="text-align:center">
       <h2>Noch nichts gefunden?</h2><p class="hint" style="margin-bottom:16px">Lass dir Ideen vorschlagen, die zur Person passen.</p>
       <a href="#/quiz" class="btn btn-primary btn-sm">Zum Geschenk-Finder →</a>
     </div></div>
   </div>`;
-  const draw = () => {
-    const q = ideasState.q.toLowerCase().trim();
-    const list = PRODUCTS.filter(p =>
-      (!ideasState.interest || p.i.includes(ideasState.interest)) &&
-      (!ideasState.budget || p.b === ideasState.budget) &&
-      (!ideasState.vibe || p.v.includes(ideasState.vibe)) &&
-      (!q || (p.n + ' ' + p.d + ' ' + p.q + ' ' + p.i.map(i => interestName[i]).join(' ')).toLowerCase().includes(q)));
-    $('#count').textContent = `${list.length} ${list.length === 1 ? 'Idee' : 'Ideen'}`;
-    $('#ideas').innerHTML = list.length ? list.map((p, i) => card(p, { i: Math.min(i, 12) })).join('')
-      : `<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>Keine Treffer. <a class="link" target="_blank" rel="sponsored noopener" href="${amzSearch(ideasState.q || 'Wichtelgeschenk')}">Auf Amazon suchen</a></div>`;
+  let list = [], shown = 0;
+  const add = () => {
+    const o = whoOpts(S.who);
+    $('#ideas').insertAdjacentHTML('beforeend', list.slice(shown, shown + 24).map((p, i) => card(p, { ...o, i: Math.min(i, 12) })).join(''));
+    shown += 24; $('#more').hidden = shown >= list.length;
   };
-  $('#f-q').oninput = e => { ideasState.q = e.target.value; draw(); };
-  $('#f-b').onchange = e => { ideasState.budget = +e.target.value; draw(); };
-  $('#f-v').onchange = e => { ideasState.vibe = e.target.value; draw(); };
-  $$('.pill').forEach(b => b.onclick = () => { ideasState.interest = b.dataset.i; $$('.pill').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+  const draw = () => {
+    const q = S.q.toLowerCase().trim();
+    list = PRODUCTS.filter(p =>
+      (!S.interest || p.i.includes(S.interest)) && whoOk(p, S.who) &&
+      (!S.budget || (S.budget > 50 ? p.pr > 50 : p.pr <= S.budget)) &&
+      (!S.vibe || p.v.includes(S.vibe)) &&
+      (!q || (p.n + ' ' + p.d + ' ' + p.q + ' ' + p.i.map(i => interestName[i]).join(' ')).toLowerCase().includes(q)));
+    list = S.sort === 'pa' ? [...list].sort((a, b) => a.pr - b.pr) : S.sort === 'pd' ? [...list].sort((a, b) => b.pr - a.pr) : [...list].sort((a, b) => b.u - a.u);
+    $('#count').textContent = `${list.length} ${list.length === 1 ? 'Idee' : 'Ideen'}`;
+    $('#ideas').innerHTML = list.length ? '' : `<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>Keine Treffer. <a class="link" target="_blank" rel="sponsored noopener" href="${amzSearch(S.q || 'Wichtelgeschenk')}">Auf Amazon suchen</a></div>`;
+    shown = 0; $('#more').hidden = true;
+    if (list.length) add();
+  };
+  $('#f-q').oninput = e => { S.q = e.target.value; draw(); };
+  $('#f-w').onchange = e => { S.who = e.target.value; draw(); };
+  $('#f-b').onchange = e => { S.budget = +e.target.value; draw(); };
+  $('#f-v').onchange = e => { S.vibe = e.target.value; draw(); };
+  $('#f-s').onchange = e => { S.sort = e.target.value; draw(); };
+  $('#more').onclick = add;
+  $$('.pill[data-i]').forEach(b => b.onclick = () => { S.interest = b.dataset.i; $$('.pill[data-i]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
   draw();
 }
 
@@ -417,7 +479,7 @@ const obf = o => { let s = ''; new TextEncoder().encode(JSON.stringify(o)).forEa
 const deobf = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c, i) => c.charCodeAt(0) ^ XK.charCodeAt(i % XK.length))));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmtDate = d => d ? new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
-const budgetPage = b => !b ? '/wichtelgeschenke/' : b <= 15 ? '/wichtelgeschenke/unter-15-euro/' : b <= 30 ? '/wichtelgeschenke/unter-30-euro/' : b <= 50 ? '/wichtelgeschenke/unter-50-euro/' : '/wichtelgeschenke/';
+const budgetPage = b => !b || b > 50 ? '/wichtelgeschenke/' : `/wichtelgeschenke/unter-${[...PRICE_STEPS].reverse().find(x => x <= b) || PRICE_STEPS[0]}-euro/`;
 
 const GR = {
   key: 'wichtelwunder_groups',
@@ -475,7 +537,7 @@ function gruppe(id) {
           <button class="btn btn-ghost btn-sm" id="add-person">+ Person hinzufügen</button>
         </div>
         <div class="panel">
-          <div class="g-step"><span>3</span><h2>Ausschlüsse <span class="muted" style="font-weight:500">(optional)</span></h2></div>
+          <div class="g-step"><span>3</span><h2>Ausschlüsse <small class="opt-note">(optional)</small></h2></div>
           <p class="hint">Z. B. Paare oder Geschwister, die sich nicht gegenseitig ziehen sollen.</p>
           <div class="pair-add"><select class="select" id="pa"></select><span>⇄</span><select class="select" id="pb"></select><button class="btn btn-ghost btn-sm" id="add-pair">Hinzufügen</button></div>
           <div id="pairs" class="pair-list"></div>
@@ -516,11 +578,14 @@ function gruppe(id) {
     });
   };
   const drawSelects = () => {
-    const opts = draft.people.map((p, i) => p.name.trim() ? `<option value="${i}">${esc(p.name.trim())}</option>` : '').join('');
-    const a = $('#pa').value, b = $('#pb').value;
+    const named = draft.people.map((p, i) => [String(i), p.name.trim()]).filter(x => x[1]);
+    const opts = named.length ? named.map(([i, n]) => `<option value="${i}">${esc(n)}</option>`).join('') : '<option value="">Person</option>';
+    const a = $('#pa').value, b = $('#pb').value, has = v => named.some(x => x[0] === v);
     $('#pa').innerHTML = opts; $('#pb').innerHTML = opts;
-    if (a) $('#pa').value = a;
-    $('#pb').value = b || ($('#pb').options[1]?.value ?? '');
+    $('#pa').disabled = $('#pb').disabled = named.length < 2;
+    if (has(a)) $('#pa').value = a;
+    $('#pb').value = has(b) ? b : (named[1]?.[0] ?? '');
+    $('#add-pair').disabled = named.length < 2;
     drawPairs();
   };
   const drawPairs = () => {
@@ -687,7 +752,7 @@ function legal(kind) {
 }
 
 /* ===== Router ===== */
-const routes = { '': home, quiz: () => { quiz = { step: 0, a: { interessen: [] } }; quizView(); }, ergebnis: results, ideen, wunschliste, liste: sharedList, gruppe, los, impressum: () => legal('impressum'), datenschutz: () => legal('datenschutz') };
+const routes = { '': home, quiz: () => { quiz = newQuiz(); quizView(); }, ergebnis: results, ideen, wunschliste, liste: sharedList, gruppe, los, impressum: () => legal('impressum'), datenschutz: () => legal('datenschutz') };
 function router() {
   const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
   (routes[r] || home)(arg);

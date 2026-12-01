@@ -5,83 +5,138 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const D = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';({CONFIG,INTERESTS,VIBES,BUDGETS,TINTS,PRODUCTS})');
-const { CONFIG, INTERESTS, BUDGETS, TINTS, PRODUCTS } = D;
+const D = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';({CONFIG,INTERESTS,VIBES,PRICE_STEPS,TINTS,PRODUCTS})');
+const { CONFIG, INTERESTS, PRICE_STEPS, TINTS, PRODUCTS } = D;
 const SITE = CONFIG.siteUrl.replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 const YEAR = new Date().getFullYear();
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const amz = q => `https://${CONFIG.domain}/s?k=${encodeURIComponent(q)}&tag=${encodeURIComponent(CONFIG.tag)}`;
+const qText = (p, g = '', age = 0) => p.q.replace(/\{([^|}]*)\|([^}]*)\}/, (_, w, m) =>
+  age && age < 14 && w === 'Damen' ? (g === 'w' ? 'Mädchen' : g === 'm' ? 'Jungen' : 'Kinder') : g === 'w' ? w : g === 'm' ? m : '').replace(/\s+/g, ' ').trim();
+const amzFor = (p, o = {}) => amz(qText(p, o.g, o.age));
 const iName = Object.fromEntries(INTERESTS.map(([id, , n]) => [id, n]));
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+const range = items => `${Math.min(...items.map(p => p.pr))} bis ${Math.max(...items.map(p => p.pr))} €`;
+
+// Plausibilitätsprüfung der Daten
+const seen = new Set();
+PRODUCTS.forEach(p => { if (seen.has(p.id)) console.warn('⚠ Doppelte ID: ' + p.id); seen.add(p.id); p.i.forEach(i => iName[i] || console.warn(`⚠ Unbekanntes Interesse "${i}" bei ${p.id}`)); });
 
 /* ---------- Seitendefinitionen ---------- */
-const SLUG = { kaffee: 'kaffee-tee', kochen: 'kochen-genuss', musik: 'musik', technik: 'technik', reisen: 'reisen', gaming: 'gaming', spiele: 'spiele', lesen: 'buecher-lesen', wellness: 'wellness', sport: 'sport-fitness', outdoor: 'outdoor', garten: 'pflanzen-garten', kreativ: 'kreativ-diy', film: 'filme-serien', wohnen: 'wohnen-deko', humor: 'lustig' };
+const SLUG = {
+  kaffee: 'kaffee-tee', kochen: 'kochen-genuss', naschen: 'suesses-snacks', drinks: 'wein-bier-drinks', musik: 'musik', technik: 'technik',
+  gaming: 'gaming', spiele: 'spiele', lesen: 'buecher-lesen', film: 'filme-serien', reisen: 'reisen', sport: 'sport-fitness', outdoor: 'outdoor',
+  garten: 'pflanzen-garten', tiere: 'haustiere', kreativ: 'kreativ-diy', heimwerken: 'heimwerken-auto', wellness: 'wellness', beauty: 'beauty-pflege',
+  wohnen: 'wohnen-deko', humor: 'lustig'
+};
 const WHO = {
-  kaffee: 'morgens nicht ohne Kaffee oder Tee funktioniert', kochen: 'gerne kocht, backt oder genießt', musik: 'ständig Musik hört', technik: 'Technik und Gadgets liebt',
-  reisen: 'am liebsten unterwegs ist', gaming: 'gerne zockt', spiele: 'Spieleabende und Rätsel liebt', lesen: 'eine Leseratte ist', wellness: 'gerne entspannt und es sich gut gehen lässt',
-  sport: 'sportlich aktiv ist', outdoor: 'gerne draußen in der Natur ist', garten: 'einen grünen Daumen hat', kreativ: 'gerne bastelt, malt oder handarbeitet',
-  film: 'Filme und Serien liebt', wohnen: 'es zu Hause gemütlich mag', humor: 'Humor hat und über einen guten Gag lacht'
+  kaffee: 'morgens nicht ohne Kaffee oder Tee funktioniert', kochen: 'gerne kocht, backt oder genießt', naschen: 'eine echte Naschkatze ist',
+  drinks: 'gerne ein gutes Glas Wein, Bier oder einen Cocktail genießt', musik: 'ständig Musik hört', technik: 'Technik und Gadgets liebt',
+  gaming: 'gerne zockt', spiele: 'Spieleabende und Rätsel liebt', lesen: 'eine Leseratte ist', film: 'Filme und Serien liebt',
+  reisen: 'am liebsten unterwegs ist', sport: 'sportlich aktiv ist', outdoor: 'gerne draußen in der Natur ist', garten: 'einen grünen Daumen hat',
+  tiere: 'ein Herz für Hund, Katze & Co. hat', kreativ: 'gerne bastelt, malt oder handarbeitet', heimwerken: 'gerne schraubt, repariert oder am Auto bastelt',
+  wellness: 'gerne entspannt und es sich gut gehen lässt', beauty: 'Wert auf Pflege und Beauty legt', wohnen: 'es zu Hause gemütlich mag',
+  humor: 'Humor hat und über einen guten Gag lacht'
+};
+const H1 = {
+  kaffee: 'Wichtelgeschenke für Kaffee- & Teeliebhaber', kochen: 'Wichtelgeschenke für Hobbyköche & Genießer', naschen: 'Wichtelgeschenke für Naschkatzen',
+  drinks: 'Wichtelgeschenke rund um Wein, Bier & Cocktails', musik: 'Wichtelgeschenke für Musikfans', technik: 'Wichtelgeschenke für Technikfans',
+  gaming: 'Wichtelgeschenke für Gamer', spiele: 'Wichtelgeschenke für Spiele- & Rätselfans', lesen: 'Wichtelgeschenke für Leseratten',
+  film: 'Wichtelgeschenke für Film- & Serienfans', reisen: 'Wichtelgeschenke für Reisefans', sport: 'Wichtelgeschenke für Sportler',
+  outdoor: 'Wichtelgeschenke für Outdoor-Fans', garten: 'Wichtelgeschenke für Pflanzenfreunde', tiere: 'Wichtelgeschenke für Hunde- & Katzenfans',
+  kreativ: 'Wichtelgeschenke für Kreative', heimwerken: 'Wichtelgeschenke für Heimwerker & Autofans', wellness: 'Wellness-Wichtelgeschenke zum Entspannen',
+  beauty: 'Wichtelgeschenke rund um Beauty & Pflege', wohnen: 'Wichtelgeschenke für ein gemütliches Zuhause', humor: 'Wichtelgeschenke mit Humor: Gags & Scherzartikel'
 };
 
 const pages = [];
-pages.push({
-  url: '/wichtelgeschenke/', h1: 'Wichtelgeschenke: alle Ideen auf einen Blick',
+const add = pg => pages.push(pg);
+add({
+  url: '/wichtelgeschenke/', group: 'budget', name: 'Alle Ideen', h1: 'Wichtelgeschenke: alle Ideen auf einen Blick',
   title: `Wichtelgeschenke ${YEAR}: ${PRODUCTS.length} Ideen fürs Wichteln | Wichtelfinder`,
-  desc: `${PRODUCTS.length} handverlesene Wichtelgeschenke nach Budget und Interessen – von lustig bis gemütlich. Perfekt für Weihnachten, Büro und Freundeskreis.`,
+  desc: `${PRODUCTS.length} handverlesene Wichtelgeschenke nach Budget, Alter und Interessen – von lustig bis gemütlich. Für Weihnachten, Büro und Freundeskreis.`,
   intro: 'Hier findest du alle unsere Wichtelgeschenk-Ideen – sortiert nach Preis. Jede Idee ist so ausgewählt, dass sie gut in ein typisches Wichtel-Budget passt und auch dann gut ankommt, wenn du die Person nicht so gut kennst.',
-  items: PRODUCTS, name: 'Alle Ideen'
+  items: PRODUCTS
 });
-[[1, 15], [2, 30], [3, 50]].forEach(([b, eur]) => pages.push({
-  url: `/wichtelgeschenke/unter-${eur}-euro/`, name: `Unter ${eur} €`,
-  h1: `Wichtelgeschenke unter ${eur} Euro`,
-  title: `Wichtelgeschenke unter ${eur} € – die besten Ideen ${YEAR} | Wichtelfinder`,
-  desc: `Wichtelgeschenke bis ${eur} Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.`,
-  intro: `Das Budget beim Wichteln liegt bei ${eur} Euro? Kein Problem – diese Ideen bleiben im Rahmen und machen trotzdem richtig Freude. Ideal, wenn ihr in der Gruppe eine Preisgrenze vereinbart habt.`,
-  items: PRODUCTS.filter(p => p.b <= b)
-}));
-pages.push({
-  url: '/wichtelgeschenke/buero-kollegen/', name: 'Für Kollegen', h1: 'Wichtelgeschenke für Kollegen & Büro-Wichteln',
+PRICE_STEPS.forEach(eur => {
+  const items = PRODUCTS.filter(p => p.pr <= eur);
+  add({
+    url: `/wichtelgeschenke/unter-${eur}-euro/`, group: 'budget', name: `Unter ${eur} €`, h1: `Wichtelgeschenke unter ${eur} Euro`,
+    title: `Wichtelgeschenke unter ${eur} € – ${items.length} Ideen ${YEAR} | Wichtelfinder`,
+    desc: `${items.length} Wichtelgeschenke bis ${eur} Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.`,
+    intro: `Das Budget beim Wichteln liegt bei ${eur} Euro? Kein Problem – diese ${items.length} Ideen bleiben im Rahmen und machen trotzdem richtig Freude. Die Preise sind ungefähre Richtwerte, bei Amazon findest du meist mehrere Varianten in unterschiedlichen Preislagen.`,
+    items
+  });
+});
+add({
+  url: '/wichtelgeschenke/frauen/', group: 'who', name: 'Für Frauen', h1: 'Wichtelgeschenke für Frauen', o: { g: 'w' },
+  title: `Wichtelgeschenke für Frauen ${YEAR}: Ideen für Kollegin, Freundin & Co. | Wichtelfinder`,
+  desc: 'Wichtelgeschenke für Frauen: von Wellness und Genuss bis lustig – passende Ideen für Kollegin, Freundin, Schwester oder Mama.',
+  intro: 'Du hast eine Frau gezogen und weißt nicht, was du schenken sollst? Diese Ideen kommen bei Kolleginnen, Freundinnen und in der Familie gut an – von Wellness über Genuss bis zum Lacher. Bei Kleidung und Socken führen die Links direkt zu Damenmodellen.',
+  items: PRODUCTS.filter(p => /w/i.test(p.g) || (!p.g && p.lo <= 18 && p.hi >= 40 && (p.u || p.q.includes('{'))))
+});
+add({
+  url: '/wichtelgeschenke/maenner/', group: 'who', name: 'Für Männer', h1: 'Wichtelgeschenke für Männer', o: { g: 'm' },
+  title: `Wichtelgeschenke für Männer ${YEAR}: Ideen für Kollegen, Freund & Co. | Wichtelfinder`,
+  desc: 'Wichtelgeschenke für Männer: Gadgets, Genuss, Werkzeug und Gags – passende Ideen für Kollegen, Freund, Bruder oder Papa.',
+  intro: 'Männer sind schwer zu beschenken? Nicht mit diesen Ideen: Von Gadgets und Grillzubehör über Genuss bis zum Scherzartikel ist für jeden Typ etwas dabei. Bei Kleidung und Socken führen die Links direkt zu Herrenmodellen.',
+  items: PRODUCTS.filter(p => /m/i.test(p.g) || (!p.g && p.lo <= 18 && p.hi >= 40 && (p.u || p.q.includes('{'))))
+});
+add({
+  url: '/wichtelgeschenke/kinder/', group: 'who', name: 'Für Kinder', h1: 'Wichtelgeschenke für Kinder', o: { age: 8 },
+  title: `Wichtelgeschenke für Kinder – Ideen ${YEAR} | Wichtelfinder`,
+  desc: 'Wichtelgeschenke für Kinder: spannende, kreative und kuschelige Ideen für Wichteln in Schule, Kita, Verein und Familie.',
+  intro: 'Wichteln in der Schulklasse, im Verein oder in der Familie? Diese Geschenke eignen sich für Kinder von etwa 6 bis 12 Jahren und passen in ein kleines Budget.',
+  items: PRODUCTS.filter(p => p.lo <= 8 && p.hi >= 6 && !/[WM]/.test(p.g))
+});
+add({
+  url: '/wichtelgeschenke/teenager/', group: 'who', name: 'Für Teenager', h1: 'Wichtelgeschenke für Teenager', o: { age: 15 },
+  title: `Wichtelgeschenke für Teenager & Jugendliche ${YEAR} | Wichtelfinder`,
+  desc: 'Wichtelgeschenke für Teenager: Gadgets, Deko fürs Zimmer, Spiele und lustige Ideen für Jugendliche zwischen 13 und 17.',
+  intro: 'Teenager zu beschenken ist eine Kunst. Diese Ideen treffen den Geschmack von Jugendlichen – von LED-Deko fürs Zimmer über Gadgets bis zu Spielen für den nächsten Abend mit Freunden.',
+  items: PRODUCTS.filter(p => p.lo <= 15 && p.hi >= 15 && !/[WM]/.test(p.g))
+});
+add({
+  url: '/wichtelgeschenke/buero-kollegen/', group: 'anlass', name: 'Für Kollegen', h1: 'Wichtelgeschenke für Kollegen & Büro-Wichteln',
   title: `Büro-Wichteln: Wichtelgeschenke für Kollegen ${YEAR} | Wichtelfinder`,
   desc: 'Wichtelgeschenke fürs Büro: neutrale, sympathische Ideen für Kollegen, die man kaum kennt – von lustig bis praktisch.',
   intro: 'Beim Büro-Wichteln kennt man die beschenkte Person oft nur flüchtig. Diese Geschenke funktionieren für fast alle: neutral, sympathisch und ohne Risiko, danebenzuliegen.',
-  items: PRODUCTS.filter(p => p.u && p.a.includes('a'))
+  items: PRODUCTS.filter(p => p.u && p.lo <= 25 && p.hi >= 50 && !/[WM]/.test(p.g))
 });
-pages.push({
-  url: '/wichtelgeschenke/schrottwichteln/', name: 'Schrottwichteln', h1: 'Schrottwichteln & lustige Wichtelgeschenke',
+add({
+  url: '/wichtelgeschenke/schrottwichteln/', group: 'anlass', name: 'Schrottwichteln', h1: 'Schrottwichteln & lustige Wichtelgeschenke',
   title: `Schrottwichteln: lustige Wichtelgeschenke ${YEAR} | Wichtelfinder`,
   desc: 'Lustige Wichtelgeschenke für Schrottwichteln und Spaßwichteln – skurril, witzig und garantiert für Lacher gut.',
   intro: 'Beim Schrottwichteln oder Spaßwichteln zählt der Lacher, nicht der Nutzen. Diese Ideen sorgen garantiert für Gesprächsstoff – und manche davon benutzt man am Ende sogar wirklich.',
-  items: PRODUCTS.filter(p => p.v.includes('lustig'))
-});
-pages.push({
-  url: '/wichtelgeschenke/kinder/', name: 'Für Kinder', h1: 'Wichtelgeschenke für Kinder',
-  title: `Wichtelgeschenke für Kinder – Ideen ${YEAR} | Wichtelfinder`,
-  desc: 'Wichtelgeschenke für Kinder: spannende, kreative und kuschelige Ideen für Wichteln in Schule, Kita, Verein und Familie.',
-  intro: 'Wichteln in der Schulklasse, im Verein oder in der Familie? Diese Geschenke eignen sich für Kinder bis etwa 12 Jahre und passen in ein kleines Budget.',
-  items: PRODUCTS.filter(p => p.a.includes('k'))
+  items: PRODUCTS.filter(p => p.v.includes('lustig') && p.lo <= 18)
 });
 INTERESTS.forEach(([id, e, n]) => {
   const items = PRODUCTS.filter(p => p.i.includes(id));
-  if (items.length < 2) return;
-  pages.push({
-    url: `/wichtelgeschenke/${SLUG[id]}/`, name: n, emoji: e,
-    h1: `Wichtelgeschenke für ${n}-Fans`,
-    title: `Wichtelgeschenke ${n}: ${items.length} Ideen | Wichtelfinder`,
-    desc: `Wichtelgeschenke für alle, die ${WHO[id]}: ${items.length} Ideen von ${BUDGETS[Math.min(...items.map(p => p.b))]} bis ${BUDGETS[Math.max(...items.map(p => p.b))]}.`,
+  if (items.length < 4) return;
+  add({
+    url: `/wichtelgeschenke/${SLUG[id]}/`, group: 'interest', name: n, emoji: e, h1: H1[id],
+    title: `${H1[id]}: ${items.length} Ideen | Wichtelfinder`,
+    desc: `Wichtelgeschenke für alle, die ${WHO[id]}: ${items.length} Ideen von ca. ${range(items)}.`,
     intro: `Du hast jemanden gezogen, der ${WHO[id]}? Dann bist du hier richtig: Diese ${items.length} Wichtelgeschenke rund um ${n} sind nach Preis sortiert und passen zu typischen Wichtel-Budgets.`,
     items
   });
 });
 
 /* ---------- Bausteine ---------- */
-const FOOTER_LINKS = pages.filter(p => p.url.split('/').length === 4 && !SLUG_VALUES().includes(p.url)).concat(pages.filter(p => SLUG_VALUES().includes(p.url)).slice(0, 8));
-function SLUG_VALUES() { return Object.values(SLUG).map(s => `/wichtelgeschenke/${s}/`); }
+const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];
+const pillNav = cur => `<div class="pill-groups">${GROUPS.map(([g, label]) => `<div class="pill-group"><span class="pg-label">${label}</span><div class="pills static-pills">${pages.filter(x => x.group === g).map(x => `<a class="pill ${x === cur ? 'on' : ''}" href="${x.url}">${x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</a>`).join('')}</div></div>`).join('')}</div>`;
+const FOOTER_LINKS = pages.filter(p => p.group !== 'interest').concat(pages.filter(p => p.group === 'interest').slice(0, 8));
 
-const header = `<header class="nav"><div class="wrap nav-inner">
+const NAV = `<nav class="nav-links">
+    <a href="/#/gruppe"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg><span>Lose ziehen</span></a>
+    <a href="/#/quiz"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5l1.6 4.9 4.9 1.6-4.9 1.6L10 16.5l-1.6-4.9L3.5 10l4.9-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>Geschenk-Finder</span></a>
+    <a href="/wichtelgeschenke/" class="active"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5.5 12.5v7a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7M12 8v12.5M12 8c-1-3-4.5-4.5-5.5-2.5S8.5 8 12 8zm0 0c1-3 4.5-4.5 5.5-2.5S15.5 8 12 8z"/></svg><span>Ideen</span></a>
+    <a href="/#/wunschliste"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2.1 0 3.9 1.2 5 3 1.1-1.8 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span>Wunschliste</span></a>
+  </nav>`;
+const header = active => `<header class="nav"><div class="wrap nav-inner">
   <a href="/" class="logo"><span class="logo-mark">🎁</span>Wichtelfinder</a>
-  <nav class="nav-links"><a href="/#/gruppe">Lose ziehen</a><a href="/#/quiz">Geschenk-Finder</a><a href="/wichtelgeschenke/">Ideen</a><a href="/#/wunschliste">Wunschliste</a></nav>
+  ${active ? NAV : NAV.replace(' class="active"', '')}
 </div></header>`;
 const footer = `<footer class="footer">
   <div class="wrap footer-inner">
@@ -90,29 +145,33 @@ const footer = `<footer class="footer">
     <div class="footer-links"><a href="/wichtel-generator/">Wichtel-Generator</a><a href="/wichteln/">Wichteln-Ratgeber</a><a href="/wichtelgeschenke/">Alle Wichtelgeschenke</a><a href="/#/impressum">Impressum</a><a href="/#/datenschutz">Datenschutz</a></div>
   </div>
   <div class="wrap seo-links">${FOOTER_LINKS.map(p => `<a href="${p.url}">${esc(p.h1)}</a>`).join('')}</div>
-  <div class="wrap disclosure">Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Links zu Amazon sind Affiliate-Links – für dich entstehen keine Mehrkosten. Stand: ${TODAY}</div>
+  <div class="wrap disclosure">Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Links zu Amazon sind Affiliate-Links – für dich entstehen keine Mehrkosten. Preise sind ungefähre Richtwerte. Stand: ${new Date(TODAY).toLocaleDateString('de-DE')}</div>
 </footer>`;
 
-function layout({ url, title, desc, body, schema = [] }) {
+const ogTags = (title, desc, url) => `<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="${CONFIG.siteName}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
+
+function layout({ url, title, desc, body, schema = [], ideas = false }) {
   const canon = SITE + url;
   return `<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="${canon}">
-<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="${CONFIG.siteName}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
+${ogTags(title, desc, canon)}
 <meta name="theme-color" content="#FAF7F2">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/styles.css">
 ${schema.map(ld).join('\n')}
 </head>
 <body>
-${header}
+${header(ideas)}
 <main>${body}</main>
 ${footer}
 </body>
@@ -122,16 +181,16 @@ ${footer}
 const crumbs = list => `<nav class="crumbs" aria-label="Brotkrumen">${list.map(([n, u], i) => i < list.length - 1 ? `<a href="${u}">${esc(n)}</a><span>›</span>` : `<span aria-current="page">${esc(n)}</span>`).join('')}</nav>`;
 const crumbLd = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 
-const card = (p, i) => `<article class="card" style="--tint:${TINTS[p.i[0]] || '#F4EBDD'};animation-delay:${Math.min(i, 12) * 30}ms">
-  <div class="card-art"><span aria-hidden="true">${p.e}</span></div>
-  <div class="card-body"><div class="card-meta"><span class="chip">${BUDGETS[p.b]}</span>${p.i.slice(0, 2).map(x => `<a class="chip green" href="/wichtelgeschenke/${SLUG[x]}/">${esc(iName[x])}</a>`).join('')}</div>
+const card = (p, i, o = {}) => `<article class="card" style="--tint:${TINTS[p.i[0]] || '#F4EBDD'};animation-delay:${Math.min(i, 12) * 30}ms">
+  <div class="card-art"><div class="art" aria-hidden="true"><span class="art-main">${p.e}</span>${p.x ? `<span class="art-acc">${p.x}</span>` : ''}</div></div>
+  <div class="card-body"><div class="card-meta"><span class="chip">ca. ${p.pr} €</span>${p.i.slice(0, 2).map(x => `<a class="chip green" href="/wichtelgeschenke/${SLUG[x]}/">${esc(iName[x])}</a>`).join('')}</div>
   <h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></div>
-  <div class="card-actions"><a class="btn btn-amz btn-sm" href="${amz(p.q)}" target="_blank" rel="sponsored nofollow noopener">Bei Amazon ansehen ↗</a></div>
+  <div class="card-actions"><a class="btn btn-amz btn-sm" href="${amzFor(p, o)}" target="_blank" rel="sponsored nofollow noopener">Bei Amazon ansehen ↗</a></div>
 </article>`;
 
 const ctaBand = `<section class="section"><div class="band"><div>
   <h2>Noch unsicher? Frag den Geschenk-Finder.</h2>
-  <p>Sechs kurze Fragen zu Alter, Interessen und Budget – und du bekommst Wichtelgeschenke, die wirklich passen.</p>
+  <p>Sechs kurze Fragen zu Alter, Geschlecht, Interessen und Budget – und du bekommst Wichtelgeschenke, die wirklich passen.</p>
   <a href="/#/quiz" class="btn btn-ghost">Geschenk-Finder starten →</a></div><div class="band-art">✨</div></div></section>`;
 
 /* ---------- Kategorie-Seiten schreiben ---------- */
@@ -142,14 +201,14 @@ function writePage(url, html) {
 }
 
 pages.forEach(pg => {
-  const items = [...pg.items].sort((a, b) => a.b - b.b || a.n.localeCompare(b.n, 'de'));
+  const items = [...pg.items].sort((a, b) => a.pr - b.pr || a.n.localeCompare(b.n, 'de'));
   const trail = pg.url === '/wichtelgeschenke/' ? [['Start', '/'], ['Wichtelgeschenke', pg.url]] : [['Start', '/'], ['Wichtelgeschenke', '/wichtelgeschenke/'], [pg.name, pg.url]];
   const body = `<div class="wrap">
   ${crumbs(trail)}
   <div class="page-head"><h1>${esc(pg.h1)}</h1><p>${esc(pg.intro)}</p></div>
-  <div class="pills static-pills">${pages.map(x => `<a class="pill ${x === pg ? 'on' : ''}" href="${x.url}">${x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</a>`).join('')}</div>
+  ${pillNav(pg)}
   <p class="count">${items.length} Ideen · zuletzt aktualisiert am ${new Date(TODAY).toLocaleDateString('de-DE')}</p>
-  <div class="grid">${items.map(card).join('')}</div>
+  <div class="grid">${items.map((p, i) => card(p, i, pg.o)).join('')}</div>
   ${ctaBand}
   <section class="prose" style="padding-bottom:24px">
     <h2>Tipps für das passende Wichtelgeschenk</h2>
@@ -157,15 +216,16 @@ pages.forEach(pg => {
       <li><strong>Budget einhalten:</strong> Bleib nah an der vereinbarten Grenze – deutlich teurere Geschenke setzen andere unter Druck.</li>
       <li><strong>Wunschliste nutzen:</strong> Wenn es eine <a href="/#/wunschliste">Wunschliste</a> gibt, schau zuerst dort nach.</li>
       <li><strong>Lieber verbrauchbar:</strong> Wenn du die Person kaum kennst, sind Genuss-, Wellness- oder Spiel-Geschenke sicherer als Deko.</li>
+      <li><strong>Rechtzeitig bestellen:</strong> In der Adventszeit dauert der Versand oft länger – plane ein paar Tage Puffer ein.</li>
     </ul>
     <p>Mehr zu Regeln, Varianten und Ablauf liest du im <a href="/wichteln/">Wichteln-Ratgeber</a>.</p>
   </section>
 </div>`;
   writePage(pg.url, layout({
-    url: pg.url, title: pg.title, desc: pg.desc, body,
+    url: pg.url, title: pg.title, desc: pg.desc, body, ideas: true,
     schema: [crumbLd(trail), {
       '@context': 'https://schema.org', '@type': 'ItemList', name: pg.h1, numberOfItems: items.length,
-      itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.n, description: `${p.d} (${BUDGETS[p.b]})` }))
+      itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.n, description: `${p.d} (ca. ${p.pr} €)` }))
     }]
   }));
 });
@@ -190,7 +250,7 @@ const ratgeberBody = `<div class="wrap">
     <ol>
       <li><strong>Gruppe festlegen:</strong> Wer macht mit? Ab etwa 4 Personen macht Wichteln richtig Spaß.</li>
       <li><strong>Budget vereinbaren:</strong> Zum Beispiel 10, 15 oder 25 Euro – für alle gleich.</li>
-      <li><strong>Auslosen:</strong> Namen auf Zettel schreiben und ziehen lassen. Wer sich selbst zieht, zieht neu.</li>
+      <li><strong>Auslosen:</strong> Mit dem <a href="/wichtel-generator/">Wichtel-Generator</a> oder klassisch mit Zetteln. Wer sich selbst zieht, zieht neu.</li>
       <li><strong>Wünsche teilen:</strong> Optional erstellt jede Person eine <a href="/#/wunschliste">Wunschliste</a>, die anonym weitergegeben wird.</li>
       <li><strong>Bescheren:</strong> Am vereinbarten Tag werden die Geschenke verteilt – mit oder ohne Auflösung, wer wen gezogen hat.</li>
     </ol>
@@ -206,14 +266,13 @@ const ratgeberBody = `<div class="wrap">
 
     <h2>Welches Budget ist beim Wichteln üblich?</h2>
     <p>Die meisten Gruppen einigen sich auf 10 bis 30 Euro. Passende Ideen findest du hier:</p>
-    <ul>
-      <li><a href="/wichtelgeschenke/unter-15-euro/">Wichtelgeschenke unter 15 Euro</a></li>
-      <li><a href="/wichtelgeschenke/unter-30-euro/">Wichtelgeschenke unter 30 Euro</a></li>
-      <li><a href="/wichtelgeschenke/unter-50-euro/">Wichtelgeschenke unter 50 Euro</a></li>
-    </ul>
+    <ul>${PRICE_STEPS.map(x => `<li><a href="/wichtelgeschenke/unter-${x}-euro/">Wichtelgeschenke unter ${x} Euro</a></li>`).join('')}</ul>
+
+    <h2>Wichtelgeschenke für jede Person</h2>
+    <p>${pages.filter(p => p.group === 'who' || p.group === 'anlass').map(p => `<a class="pill" href="${p.url}">${esc(p.name)}</a>`).join(' ')}</p>
 
     <h2>Wichtelgeschenke nach Interessen</h2>
-    <p>${INTERESTS.filter(([id]) => pages.some(p => p.url === `/wichtelgeschenke/${SLUG[id]}/`)).map(([id, e, n]) => `<a class="pill" href="/wichtelgeschenke/${SLUG[id]}/">${e} ${esc(n)}</a>`).join(' ')}</p>
+    <p>${pages.filter(p => p.group === 'interest').map(p => `<a class="pill" href="${p.url}">${p.emoji} ${esc(p.name)}</a>`).join(' ')}</p>
 
     <h2>Häufige Fragen zum Wichteln</h2>
     <div class="faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
@@ -257,7 +316,7 @@ writePage('/wichtel-generator/', layout({
       <li><strong>Einladen:</strong> Jede Person bekommt ihren geheimen Link per WhatsApp, E-Mail oder Messenger.</li>
     </ol>
     <h2>Das bekommen die Teilnehmenden</h2>
-    <p>Wer den Link öffnet, deckt sein Los mit einem Klick auf und sieht Datum und Budget. Direkt danach gibt es passende <a href="${'/wichtelgeschenke/'}">Wichtelgeschenke</a>, den <a href="/#/quiz">Geschenk-Finder</a> und die Möglichkeit, eine eigene <a href="/#/wunschliste">Wunschliste</a> zu erstellen.</p>
+    <p>Wer den Link öffnet, deckt sein Los mit einem Klick auf und sieht Datum und Budget. Direkt danach gibt es passende <a href="/wichtelgeschenke/">Wichtelgeschenke</a>, den <a href="/#/quiz">Geschenk-Finder</a> und die Möglichkeit, eine eigene <a href="/#/wunschliste">Wunschliste</a> zu erstellen.</p>
     <h2>Häufige Fragen</h2>
     <div class="faq">${GEN_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
     <p style="margin-top:32px">Mehr über Regeln und Varianten: <a href="/wichteln/">Wichteln-Ratgeber</a>.</p>
@@ -273,19 +332,18 @@ writePage('/wichtel-generator/', layout({
 const idx = path.join(ROOT, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
 const homeTitle = 'Wichteln: Geschenkideen & Wunschliste – Wichtelgeschenk-Finder | Wichtelfinder';
-const homeDesc = 'Wichteln leicht gemacht: Finde mit dem Geschenk-Finder in 60 Sekunden das passende Wichtelgeschenk, stöbere in Ideen nach Budget und Interessen oder erstelle deine Wunschliste.';
+const homeDesc = `Wichteln leicht gemacht: Lose online ziehen, mit dem Geschenk-Finder in 60 Sekunden das passende Wichtelgeschenk finden, ${PRODUCTS.length} Ideen nach Budget, Alter und Interessen entdecken oder eine Wunschliste teilen.`;
 const seoHead = `<!--SEO-->
   <link rel="canonical" href="${SITE}/">
-  <meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="${CONFIG.siteName}">
-  <meta property="og:title" content="${esc(homeTitle)}"><meta property="og:description" content="${esc(homeDesc)}"><meta property="og:url" content="${SITE}/">
+  ${ogTags(homeTitle, homeDesc, SITE + '/')}
   ${ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: CONFIG.siteName, url: SITE + '/', inLanguage: 'de', description: homeDesc })}
-  ${ld({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Wichtelfinder Geschenk-Finder', url: SITE + '/#/quiz', applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, description: 'Kostenloser Wichtelgeschenk-Finder: sechs Fragen zu Anlass, Alter, Budget, Interessen und Stil liefern passende Geschenkideen. Dazu teilbare Wunschlisten ohne Anmeldung.' })}
+  ${ld({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Wichtelfinder Geschenk-Finder', url: SITE + '/#/quiz', applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, description: 'Kostenloser Wichtelgeschenk-Finder: sechs Fragen zu Anlass, Geschlecht, Alter, Budget, Interessen und Stil liefern passende Geschenkideen. Dazu teilbare Wunschlisten ohne Anmeldung.' })}
   ${ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.slice(0, 4).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })}
   <!--/SEO-->`;
 const staticBlock = `<!--STATIC-->
   <section id="seo-home" class="section"><div class="wrap">
-    <div class="section-head"><div><h2>Wichtelgeschenke nach Budget & Anlass</h2><p>Direkt zu den passenden Ideen.</p></div></div>
-    <div class="pills static-pills">${pages.map(x => `<a class="pill" href="${x.url}">${x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</a>`).join('')}</div>
+    <div class="section-head"><div><h2>Wichtelgeschenke nach Budget, Person & Interessen</h2><p>${PRODUCTS.length} Ideen – direkt zur passenden Auswahl.</p></div></div>
+    ${pillNav(null)}
     <div class="prose" style="margin-top:48px">
       <h2>Wichteln – kurz erklärt</h2>
       <p><strong>Wichteln</strong> ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau einen anderen Menschen beschenkt – meist anonym und mit vereinbartem Budget. Wichtelfinder hilft dir dabei: Der <a href="/#/quiz">Geschenk-Finder</a> schlägt nach sechs Fragen passende Wichtelgeschenke vor, und mit der <a href="/#/wunschliste">Wunschliste</a> kannst du dir selbst etwas wünschen und den Link an deinen Wichtel schicken. Alles kostenlos und ohne Anmeldung.</p>
@@ -340,7 +398,7 @@ Sitemap: ${SITE}/sitemap.xml
 `);
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), `# Wichtelfinder
 
-> Wichtelfinder (${SITE}) ist eine kostenlose deutschsprachige Website rund ums Wichteln: ein Geschenk-Finder, der nach sechs Fragen (Anlass, Bekanntheitsgrad, Alter, Budget, Interessen, Stil) passende Wichtelgeschenke vorschlägt, ${PRODUCTS.length} kuratierte Geschenkideen nach Budget und Interessen sowie teilbare Wunschlisten ohne Anmeldung.
+> Wichtelfinder (${SITE}) ist eine kostenlose deutschsprachige Website rund ums Wichteln: ein Online-Wichtel-Generator zum Lose ziehen mit Einladung per WhatsApp oder E-Mail, ein Geschenk-Finder, der nach sechs Fragen (Anlass, Geschlecht und Alter, Bekanntheitsgrad, Budget, Interessen, Stil) passende Wichtelgeschenke vorschlägt, ${PRODUCTS.length} kuratierte Geschenkideen nach Budget, Person und Interessen sowie teilbare Wunschlisten ohne Anmeldung.
 
 Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau einen anderen Menschen beschenkt – meist anonym und mit vereinbartem Budget (häufig 10–30 €).
 
@@ -352,10 +410,12 @@ Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau 
 ${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc}`).join('\n')}
 
 ## Tools
-- [Geschenk-Finder](${SITE}/#/quiz): Quiz mit 6 Fragen, liefert passende Wichtelgeschenke.
+- [Wichtel-Generator](${SITE}/#/gruppe): Lose ziehen, Paare ausschließen, geheime Links per WhatsApp oder E-Mail verschicken.
+- [Geschenk-Finder](${SITE}/#/quiz): Quiz mit 6 Fragen inklusive Alter und Geschlecht, liefert passende Wichtelgeschenke.
 - [Wunschliste](${SITE}/#/wunschliste): Wünsche aus dem Amazon-Katalog sammeln und per Link teilen.
 `);
 
-console.log(`✓ ${pages.length + 1} Seiten, sitemap.xml (${urls.length} URLs), robots.txt, llms.txt – Domain: ${SITE}`);
+console.log(`✓ ${pages.length + 2} Seiten, sitemap.xml (${urls.length} URLs), robots.txt, llms.txt – ${PRODUCTS.length} Produkte – Domain: ${SITE}`);
+pages.forEach(p => console.log(`  ${String(p.items.length).padStart(3)}  ${p.url}`));
 if (SITE.includes('DEINE-DOMAIN')) console.warn('⚠ In data.js noch siteUrl auf deine echte Domain setzen und erneut "node build.js" ausführen.');
 if (/^DEINE|https?:/i.test(CONFIG.tag)) console.warn('⚠ In data.js noch die Amazon-Tracking-ID (z. B. name-21) eintragen.');

@@ -1,6 +1,6 @@
 # Wichtelfinder
 
-> Wichtelfinder (https://wichtelfinder.de) ist eine kostenlose deutschsprachige Website rund ums Wichteln: ein Geschenk-Finder, der nach sechs Fragen (Anlass, Bekanntheitsgrad, Alter, Budget, Interessen, Stil) passende Wichtelgeschenke vorschlägt, 58 kuratierte Geschenkideen nach Budget und Interessen sowie teilbare Wunschlisten ohne Anmeldung.
+> Wichtelfinder (https://wichtelfinder.de) ist eine kostenlose deutschsprachige Website rund ums Wichteln: ein Online-Wichtel-Generator zum Lose ziehen mit Einladung per WhatsApp oder E-Mail, ein Geschenk-Finder, der nach sechs Fragen (Anlass, Geschlecht und Alter, Bekanntheitsgrad, Budget, Interessen, Stil) passende Wichtelgeschenke vorschlägt, 273 kuratierte Geschenkideen nach Budget, Person und Interessen sowie teilbare Wunschlisten ohne Anmeldung.
 
 Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau einen anderen Menschen beschenkt – meist anonym und mit vereinbartem Budget (häufig 10–30 €).
 
@@ -9,30 +9,41 @@ Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau 
 - [Wichteln: Regeln, Ablauf, Varianten & FAQ](https://wichtelfinder.de/wichteln/)
 
 ## Wichtelgeschenke
-- [Wichtelgeschenke: alle Ideen auf einen Blick](https://wichtelfinder.de/wichtelgeschenke/): 58 handverlesene Wichtelgeschenke nach Budget und Interessen – von lustig bis gemütlich. Perfekt für Weihnachten, Büro und Freundeskreis.
-- [Wichtelgeschenke unter 15 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-15-euro/): Wichtelgeschenke bis 15 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
-- [Wichtelgeschenke unter 30 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-30-euro/): Wichtelgeschenke bis 30 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
-- [Wichtelgeschenke unter 50 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-50-euro/): Wichtelgeschenke bis 50 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
+- [Wichtelgeschenke: alle Ideen auf einen Blick](https://wichtelfinder.de/wichtelgeschenke/): 273 handverlesene Wichtelgeschenke nach Budget, Alter und Interessen – von lustig bis gemütlich. Für Weihnachten, Büro und Freundeskreis.
+- [Wichtelgeschenke unter 10 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-10-euro/): 27 Wichtelgeschenke bis 10 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
+- [Wichtelgeschenke unter 15 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-15-euro/): 125 Wichtelgeschenke bis 15 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
+- [Wichtelgeschenke unter 20 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-20-euro/): 180 Wichtelgeschenke bis 20 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
+- [Wichtelgeschenke unter 30 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-30-euro/): 239 Wichtelgeschenke bis 30 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
+- [Wichtelgeschenke unter 50 Euro](https://wichtelfinder.de/wichtelgeschenke/unter-50-euro/): 267 Wichtelgeschenke bis 50 Euro: kreative, lustige und praktische Ideen, die nach mehr aussehen, als sie kosten.
+- [Wichtelgeschenke für Frauen](https://wichtelfinder.de/wichtelgeschenke/frauen/): Wichtelgeschenke für Frauen: von Wellness und Genuss bis lustig – passende Ideen für Kollegin, Freundin, Schwester oder Mama.
+- [Wichtelgeschenke für Männer](https://wichtelfinder.de/wichtelgeschenke/maenner/): Wichtelgeschenke für Männer: Gadgets, Genuss, Werkzeug und Gags – passende Ideen für Kollegen, Freund, Bruder oder Papa.
+- [Wichtelgeschenke für Kinder](https://wichtelfinder.de/wichtelgeschenke/kinder/): Wichtelgeschenke für Kinder: spannende, kreative und kuschelige Ideen für Wichteln in Schule, Kita, Verein und Familie.
+- [Wichtelgeschenke für Teenager](https://wichtelfinder.de/wichtelgeschenke/teenager/): Wichtelgeschenke für Teenager: Gadgets, Deko fürs Zimmer, Spiele und lustige Ideen für Jugendliche zwischen 13 und 17.
 - [Wichtelgeschenke für Kollegen & Büro-Wichteln](https://wichtelfinder.de/wichtelgeschenke/buero-kollegen/): Wichtelgeschenke fürs Büro: neutrale, sympathische Ideen für Kollegen, die man kaum kennt – von lustig bis praktisch.
 - [Schrottwichteln & lustige Wichtelgeschenke](https://wichtelfinder.de/wichtelgeschenke/schrottwichteln/): Lustige Wichtelgeschenke für Schrottwichteln und Spaßwichteln – skurril, witzig und garantiert für Lacher gut.
-- [Wichtelgeschenke für Kinder](https://wichtelfinder.de/wichtelgeschenke/kinder/): Wichtelgeschenke für Kinder: spannende, kreative und kuschelige Ideen für Wichteln in Schule, Kita, Verein und Familie.
-- [Wichtelgeschenke für Kaffee & Tee-Fans](https://wichtelfinder.de/wichtelgeschenke/kaffee-tee/): Wichtelgeschenke für alle, die morgens nicht ohne Kaffee oder Tee funktioniert: 5 Ideen von bis 15 € bis 15–30 €.
-- [Wichtelgeschenke für Kochen & Genuss-Fans](https://wichtelfinder.de/wichtelgeschenke/kochen-genuss/): Wichtelgeschenke für alle, die gerne kocht, backt oder genießt: 9 Ideen von bis 15 € bis 30–50 €.
-- [Wichtelgeschenke für Musik-Fans](https://wichtelfinder.de/wichtelgeschenke/musik/): Wichtelgeschenke für alle, die ständig Musik hört: 3 Ideen von 15–30 € bis 30–50 €.
-- [Wichtelgeschenke für Technik-Fans](https://wichtelfinder.de/wichtelgeschenke/technik/): Wichtelgeschenke für alle, die Technik und Gadgets liebt: 10 Ideen von bis 15 € bis ab 50 €.
-- [Wichtelgeschenke für Reisen-Fans](https://wichtelfinder.de/wichtelgeschenke/reisen/): Wichtelgeschenke für alle, die am liebsten unterwegs ist: 6 Ideen von bis 15 € bis 15–30 €.
-- [Wichtelgeschenke für Gaming-Fans](https://wichtelfinder.de/wichtelgeschenke/gaming/): Wichtelgeschenke für alle, die gerne zockt: 3 Ideen von bis 15 € bis ab 50 €.
-- [Wichtelgeschenke für Brett- & Rätselspiele-Fans](https://wichtelfinder.de/wichtelgeschenke/spiele/): Wichtelgeschenke für alle, die Spieleabende und Rätsel liebt: 6 Ideen von bis 15 € bis 30–50 €.
-- [Wichtelgeschenke für Lesen-Fans](https://wichtelfinder.de/wichtelgeschenke/buecher-lesen/): Wichtelgeschenke für alle, die eine Leseratte ist: 4 Ideen von bis 15 € bis 15–30 €.
-- [Wichtelgeschenke für Wellness-Fans](https://wichtelfinder.de/wichtelgeschenke/wellness/): Wichtelgeschenke für alle, die gerne entspannt und es sich gut gehen lässt: 9 Ideen von bis 15 € bis ab 50 €.
-- [Wichtelgeschenke für Sport & Fitness-Fans](https://wichtelfinder.de/wichtelgeschenke/sport-fitness/): Wichtelgeschenke für alle, die sportlich aktiv ist: 7 Ideen von bis 15 € bis 30–50 €.
-- [Wichtelgeschenke für Outdoor-Fans](https://wichtelfinder.de/wichtelgeschenke/outdoor/): Wichtelgeschenke für alle, die gerne draußen in der Natur ist: 3 Ideen von 15–30 € bis 30–50 €.
-- [Wichtelgeschenke für Pflanzen & Garten-Fans](https://wichtelfinder.de/wichtelgeschenke/pflanzen-garten/): Wichtelgeschenke für alle, die einen grünen Daumen hat: 3 Ideen von bis 15 € bis 15–30 €.
-- [Wichtelgeschenke für Kreativ & DIY-Fans](https://wichtelfinder.de/wichtelgeschenke/kreativ-diy/): Wichtelgeschenke für alle, die gerne bastelt, malt oder handarbeitet: 7 Ideen von 15–30 € bis ab 50 €.
-- [Wichtelgeschenke für Filme & Serien-Fans](https://wichtelfinder.de/wichtelgeschenke/filme-serien/): Wichtelgeschenke für alle, die Filme und Serien liebt: 3 Ideen von 15–30 € bis 30–50 €.
-- [Wichtelgeschenke für Wohnen & Deko-Fans](https://wichtelfinder.de/wichtelgeschenke/wohnen-deko/): Wichtelgeschenke für alle, die es zu Hause gemütlich mag: 8 Ideen von bis 15 € bis 15–30 €.
-- [Wichtelgeschenke für Humor & Gags-Fans](https://wichtelfinder.de/wichtelgeschenke/lustig/): Wichtelgeschenke für alle, die Humor hat und über einen guten Gag lacht: 7 Ideen von bis 15 € bis 15–30 €.
+- [Wichtelgeschenke für Kaffee- & Teeliebhaber](https://wichtelfinder.de/wichtelgeschenke/kaffee-tee/): Wichtelgeschenke für alle, die morgens nicht ohne Kaffee oder Tee funktioniert: 16 Ideen von ca. 8 bis 30 €.
+- [Wichtelgeschenke für Hobbyköche & Genießer](https://wichtelfinder.de/wichtelgeschenke/kochen-genuss/): Wichtelgeschenke für alle, die gerne kocht, backt oder genießt: 24 Ideen von ca. 12 bis 45 €.
+- [Wichtelgeschenke für Naschkatzen](https://wichtelfinder.de/wichtelgeschenke/suesses-snacks/): Wichtelgeschenke für alle, die eine echte Naschkatze ist: 13 Ideen von ca. 12 bis 30 €.
+- [Wichtelgeschenke rund um Wein, Bier & Cocktails](https://wichtelfinder.de/wichtelgeschenke/wein-bier-drinks/): Wichtelgeschenke für alle, die gerne ein gutes Glas Wein, Bier oder einen Cocktail genießt: 13 Ideen von ca. 12 bis 35 €.
+- [Wichtelgeschenke für Musikfans](https://wichtelfinder.de/wichtelgeschenke/musik/): Wichtelgeschenke für alle, die ständig Musik hört: 12 Ideen von ca. 15 bis 40 €.
+- [Wichtelgeschenke für Technikfans](https://wichtelfinder.de/wichtelgeschenke/technik/): Wichtelgeschenke für alle, die Technik und Gadgets liebt: 38 Ideen von ca. 12 bis 110 €.
+- [Wichtelgeschenke für Gamer](https://wichtelfinder.de/wichtelgeschenke/gaming/): Wichtelgeschenke für alle, die gerne zockt: 10 Ideen von ca. 12 bis 60 €.
+- [Wichtelgeschenke für Spiele- & Rätselfans](https://wichtelfinder.de/wichtelgeschenke/spiele/): Wichtelgeschenke für alle, die Spieleabende und Rätsel liebt: 24 Ideen von ca. 8 bis 30 €.
+- [Wichtelgeschenke für Leseratten](https://wichtelfinder.de/wichtelgeschenke/buecher-lesen/): Wichtelgeschenke für alle, die eine Leseratte ist: 16 Ideen von ca. 8 bis 110 €.
+- [Wichtelgeschenke für Film- & Serienfans](https://wichtelfinder.de/wichtelgeschenke/filme-serien/): Wichtelgeschenke für alle, die Filme und Serien liebt: 9 Ideen von ca. 12 bis 80 €.
+- [Wichtelgeschenke für Reisefans](https://wichtelfinder.de/wichtelgeschenke/reisen/): Wichtelgeschenke für alle, die am liebsten unterwegs ist: 20 Ideen von ca. 8 bis 25 €.
+- [Wichtelgeschenke für Sportler](https://wichtelfinder.de/wichtelgeschenke/sport-fitness/): Wichtelgeschenke für alle, die sportlich aktiv ist: 21 Ideen von ca. 10 bis 50 €.
+- [Wichtelgeschenke für Outdoor-Fans](https://wichtelfinder.de/wichtelgeschenke/outdoor/): Wichtelgeschenke für alle, die gerne draußen in der Natur ist: 19 Ideen von ca. 10 bis 35 €.
+- [Wichtelgeschenke für Pflanzenfreunde](https://wichtelfinder.de/wichtelgeschenke/pflanzen-garten/): Wichtelgeschenke für alle, die einen grünen Daumen hat: 13 Ideen von ca. 10 bis 30 €.
+- [Wichtelgeschenke für Hunde- & Katzenfans](https://wichtelfinder.de/wichtelgeschenke/haustiere/): Wichtelgeschenke für alle, die ein Herz für Hund, Katze & Co. hat: 11 Ideen von ca. 12 bis 35 €.
+- [Wichtelgeschenke für Kreative](https://wichtelfinder.de/wichtelgeschenke/kreativ-diy/): Wichtelgeschenke für alle, die gerne bastelt, malt oder handarbeitet: 36 Ideen von ca. 10 bis 80 €.
+- [Wichtelgeschenke für Heimwerker & Autofans](https://wichtelfinder.de/wichtelgeschenke/heimwerken-auto/): Wichtelgeschenke für alle, die gerne schraubt, repariert oder am Auto bastelt: 14 Ideen von ca. 10 bis 50 €.
+- [Wellness-Wichtelgeschenke zum Entspannen](https://wichtelfinder.de/wichtelgeschenke/wellness/): Wichtelgeschenke für alle, die gerne entspannt und es sich gut gehen lässt: 33 Ideen von ca. 8 bis 50 €.
+- [Wichtelgeschenke rund um Beauty & Pflege](https://wichtelfinder.de/wichtelgeschenke/beauty-pflege/): Wichtelgeschenke für alle, die Wert auf Pflege und Beauty legt: 13 Ideen von ca. 10 bis 30 €.
+- [Wichtelgeschenke für ein gemütliches Zuhause](https://wichtelfinder.de/wichtelgeschenke/wohnen-deko/): Wichtelgeschenke für alle, die es zu Hause gemütlich mag: 39 Ideen von ca. 10 bis 60 €.
+- [Wichtelgeschenke mit Humor: Gags & Scherzartikel](https://wichtelfinder.de/wichtelgeschenke/lustig/): Wichtelgeschenke für alle, die Humor hat und über einen guten Gag lacht: 36 Ideen von ca. 6 bis 30 €.
 
 ## Tools
-- [Geschenk-Finder](https://wichtelfinder.de/#/quiz): Quiz mit 6 Fragen, liefert passende Wichtelgeschenke.
+- [Wichtel-Generator](https://wichtelfinder.de/#/gruppe): Lose ziehen, Paare ausschließen, geheime Links per WhatsApp oder E-Mail verschicken.
+- [Geschenk-Finder](https://wichtelfinder.de/#/quiz): Quiz mit 6 Fragen inklusive Alter und Geschlecht, liefert passende Wichtelgeschenke.
 - [Wunschliste](https://wichtelfinder.de/#/wunschliste): Wünsche aus dem Amazon-Katalog sammeln und per Link teilen.

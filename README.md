@@ -4,7 +4,7 @@ Statische Webseite (HTML/CSS/JS, kein Server nötig).
 
 ## Vor dem Hochladen
 1. `data.js` → `tag`: Amazon-Tracking-ID (Format `name-21`, kein Link).
-2. `data.js` → `siteUrl`: deine Domain, z. B. `https://www.wichtelwunder.de`.
+2. `data.js` → `siteUrl`: deine Domain (aktuell `https://wichtelfinder.de`).
 3. `node build.js` ausführen (erzeugt SEO-Seiten, sitemap.xml, robots.txt, llms.txt).
 4. Impressum/Datenschutz in `app.js` (Funktion `legal`) ausfüllen.
 5. Ganzen Ordner hochladen (Netlify, Cloudflare Pages, GitHub Pages) – muss im Domain-Root liegen.
