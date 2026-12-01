@@ -675,7 +675,7 @@ function legal(kind) {
   const imp = kind === 'impressum';
   app.innerHTML = `<div class="wrap legal">
     <h1>${imp ? 'Impressum' : 'Datenschutz'}</h1>
-    ${imp ? `<h2>Angaben gemäß § 5 DDG</h2><p>[Vorname Nachname]<br>[Straße Nr.]<br>[PLZ Ort]</p><h2>Kontakt</h2><p>E-Mail: [deine@email.de]</p>
+    ${imp ? `<h2>Angaben gemäß § 5 DDG</h2><p>Lukas Pfister<br>c/o Autorenglück #53107<br>Albert-Einstein-Straße 47<br>02977 Hoyerswerda</p><h2>Kontakt</h2><p>E-Mail: <a class="link" href="mailto:lukaswichtel@mail.de">lukaswichtel@mail.de</a></p>
       <h2>Affiliate-Hinweis</h2><p>Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Amazon und das Amazon-Logo sind Warenzeichen von Amazon.com, Inc. oder eines seiner verbundenen Unternehmen.</p>`
     : `<h2>Keine Registrierung, keine Cookies</h2><p>Diese Seite setzt keine Tracking-Cookies. Deine Wunschliste und Quiz-Antworten werden ausschließlich lokal in deinem Browser (localStorage / sessionStorage) gespeichert und nicht an einen Server übertragen.</p>
       <h2>Wichtelgruppen</h2><p>Namen, E-Mail-Adressen und die Auslosung einer Wichtelgruppe werden nur im Browser der organisierenden Person gespeichert. Jede eingeladene Person erhält einen Link, in dem nur ihr eigener Name, der gezogene Name und die Gruppendetails kodiert sind. Es werden keine Daten an einen Server übertragen; E-Mails werden über das eigene Mailprogramm verschickt.</p>
