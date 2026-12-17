@@ -98,24 +98,31 @@ add({
   items: PRODUCTS.filter(p => p.lo <= 15 && p.hi >= 15 && !/[WM]/.test(p.g))
 });
 add({
-  url: '/wichtelgeschenke/buero-kollegen/', group: 'anlass', name: 'Für Kollegen', h1: 'Wichtelgeschenke für Kollegen & Büro-Wichteln',
+  url: '/wichtelgeschenke/buero-kollegen/', group: 'anlass', name: 'Für Kollegen', subj: 'für Kollegen', h1: 'Wichtelgeschenke für Kollegen & Büro-Wichteln',
   title: `Büro-Wichteln: Wichtelgeschenke für Kollegen ${YEAR} | Wichtelfinder`,
   desc: 'Wichtelgeschenke fürs Büro: neutrale, sympathische Ideen für Kollegen, die man kaum kennt – von lustig bis praktisch.',
   intro: 'Beim Büro-Wichteln kennt man die beschenkte Person oft nur flüchtig. Diese Geschenke funktionieren für fast alle: neutral, sympathisch und ohne Risiko, danebenzuliegen.',
   items: PRODUCTS.filter(p => p.u && p.lo <= 25 && p.hi >= 50 && !/[WM]/.test(p.g))
 });
 add({
-  url: '/wichtelgeschenke/schrottwichteln/', group: 'anlass', name: 'Schrottwichteln', h1: 'Schrottwichteln & lustige Wichtelgeschenke',
+  url: '/wichtelgeschenke/schrottwichteln/', group: 'anlass', name: 'Schrottwichteln', subj: 'zum Schrottwichteln', h1: 'Schrottwichteln & lustige Wichtelgeschenke',
   title: `Schrottwichteln: lustige Wichtelgeschenke ${YEAR} | Wichtelfinder`,
   desc: 'Lustige Wichtelgeschenke für Schrottwichteln und Spaßwichteln – skurril, witzig und garantiert für Lacher gut.',
   intro: 'Beim Schrottwichteln oder Spaßwichteln zählt der Lacher, nicht der Nutzen. Diese Ideen sorgen garantiert für Gesprächsstoff – und manche davon benutzt man am Ende sogar wirklich.',
   items: PRODUCTS.filter(p => p.v.includes('lustig') && p.lo <= 18)
 });
+add({
+  url: '/wichtelgeschenke/last-minute/', group: 'anlass', name: 'Last Minute', h1: 'Last-Minute-Wichtelgeschenke', subj: 'in letzter Minute',
+  title: `Last-Minute-Wichtelgeschenke ${YEAR}: schnelle Ideen, die immer passen | Wichtelfinder`,
+  desc: 'Wichteln ist morgen und du hast noch nichts? Last-Minute-Wichtelgeschenke, die fast jedem gefallen – schnell bestellt, ohne langes Überlegen.',
+  intro: 'Das Wichteln steht vor der Tür und du hast noch kein Geschenk? Keine Panik: Diese Ideen passen zu fast jedem, man muss die Person kaum kennen und sie sind bei Amazon in vielen Varianten schnell lieferbar. Achte beim Bestellen auf das angezeigte Lieferdatum.',
+  items: PRODUCTS.filter(p => p.u && p.lo <= 18 && p.hi >= 50 && !/[WM]/.test(p.g))
+});
 INTERESTS.forEach(([id, e, n]) => {
   const items = PRODUCTS.filter(p => p.i.includes(id));
   if (items.length < 4) return;
   add({
-    url: `/wichtelgeschenke/${SLUG[id]}/`, group: 'interest', name: n, emoji: e, h1: H1[id],
+    url: `/wichtelgeschenke/${SLUG[id]}/`, group: 'interest', name: n, emoji: e, h1: H1[id], subj: H1[id].startsWith('Wichtelgeschenke ') ? '' : `für jemanden, der ${WHO[id]}`,
     title: `${H1[id]}: ${items.length} Ideen | Wichtelfinder`,
     desc: `Wichtelgeschenke für alle, die ${WHO[id]}: ${items.length} Ideen von ca. ${range(items)}.`,
     intro: `Du hast jemanden gezogen, der ${WHO[id]}? Dann bist du hier richtig: Diese ${items.length} Wichtelgeschenke rund um ${n} sind nach Preis sortiert und passen zu typischen Wichtel-Budgets.`,
@@ -203,10 +210,22 @@ function writePage(url, html) {
 
 pages.forEach(pg => {
   const items = [...pg.items].sort((a, b) => a.pr - b.pr || a.n.localeCompare(b.n, 'de'));
+  const subj = pg.subj || pg.h1.replace(/^Wichtelgeschenke\s*/, '').replace(/:.*$/, '') || 'für jeden';
+  const top = [...pg.items].sort((a, b) => (b.u - a.u) || Math.abs(a.pr - 15) - Math.abs(b.pr - 15) || a.n.localeCompare(b.n, 'de')).slice(0, 5);
+  const cheap = items.slice(0, 3);
+  const list = arr => arr.map(p => `${p.n} (ca. ${p.pr} €)`).join(', ').replace(/, ([^,]*)$/, ' und $1');
+  const under = x => items.filter(p => p.pr <= x).length;
+  const faq = [
+    [`Was ist ein gutes Wichtelgeschenk ${subj}?`, `Besonders gut kommen ${list(top.slice(0, 3))} an. Insgesamt findest du hier ${items.length} Ideen ${subj}, sortiert nach Preis.`],
+    [`Wie viel kostet ein Wichtelgeschenk ${subj}?`, `Die Ideen auf dieser Seite kosten ungefähr ${range(items)}. ${under(10)} davon liegen bei bis zu 10 €, ${under(20)} bei bis zu 20 €. Die Preise sind ungefähre Richtwerte und schwanken bei Amazon je nach Variante.`],
+    [`Was sind günstige Wichtelgeschenke ${subj}?`, `Die günstigsten Ideen sind ${list(cheap)}.`]
+  ];
+  pg.faq = faq; pg.top = list(top);
   const trail = pg.url === '/wichtelgeschenke/' ? [['Start', '/'], ['Wichtelgeschenke', pg.url]] : [['Start', '/'], ['Wichtelgeschenke', '/wichtelgeschenke/'], [pg.name, pg.url]];
   const body = `<div class="wrap">
   ${crumbs(trail)}
-  <div class="page-head"><h1>${esc(pg.h1)}</h1><p>${esc(pg.intro)}</p></div>
+  <div class="page-head"><h1>${esc(pg.h1)}</h1><p>${esc(pg.intro)}</p>
+  <p class="answer"><strong>Unsere Top 5:</strong> ${esc(list(top))}.</p></div>
   ${pillNav(pg)}
   <p class="count">${items.length} Ideen · zuletzt aktualisiert am ${new Date(TODAY).toLocaleDateString('de-DE')}</p>
   <div class="grid">${items.map((p, i) => card(p, i, pg.o)).join('')}</div>
@@ -220,11 +239,13 @@ pages.forEach(pg => {
       <li><strong>Rechtzeitig bestellen:</strong> In der Adventszeit dauert der Versand oft länger – plane ein paar Tage Puffer ein.</li>
     </ul>
     <p>Mehr zu Regeln, Varianten und Ablauf liest du im <a href="/wichteln/">Wichteln-Ratgeber</a>.</p>
+    <h2>Häufige Fragen</h2>
+    <div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
   </section>
 </div>`;
   writePage(pg.url, layout({
     url: pg.url, title: pg.title, desc: pg.desc, body, ideas: true,
-    schema: [crumbLd(trail), {
+    schema: [crumbLd(trail), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, {
       '@context': 'https://schema.org', '@type': 'ItemList', name: pg.h1, numberOfItems: items.length,
       itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.n, description: `${p.d} (ca. ${p.pr} €)` }))
     }]
@@ -408,7 +429,7 @@ Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau 
 - [Wichteln: Regeln, Ablauf, Varianten & FAQ](${SITE}/wichteln/)
 
 ## Wichtelgeschenke
-${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc}`).join('\n')}
+${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc} Top-Ideen: ${p.top}.`).join('\n')}
 
 ## Tools
 - [Wichtel-Generator](${SITE}/#/gruppe): Lose ziehen, Paare ausschließen, geheime Links per WhatsApp oder E-Mail verschicken.

@@ -363,6 +363,7 @@ select.select {
 .crumbs a:hover { color: var(--ink); }
 .static-pills { flex-wrap: wrap; overflow: visible; margin: 28px 0 20px; }
 a.pill { display: inline-block; margin: 0 0 6px; }
+.page-head .answer { margin-top: 14px; padding: 14px 18px; background: var(--green-soft); border-radius: var(--radius-sm); font-size: 15px; color: var(--ink); }
 .pill-groups { display: grid; gap: 12px; margin: 28px 0; }
 .pill-group { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: start; }
 .pg-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 10px; }
