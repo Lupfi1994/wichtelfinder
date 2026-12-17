@@ -313,7 +313,7 @@ const PRODUCTS = [
   p('wackeldackel', 'Wackeldackel', '🐕 🚗', 'Kult auf der Hutablage – nickt zu jeder Kurve.', 12, 'heimwerken humor', 'lustig', '18-99', '', 'Wackeldackel'),
 
   // Wellness
-  p('socken', 'Kuschelsocken', '🧦 ❄️', 'Flauschig warm – das Wichtelgeschenk, das immer passt.', 10, 'wellness', 'gemuetlich', '3-99', '', 'Kuschelsocken {Damen|Herren}', true),
+  p('socken', 'Kuschelsocken', '🧦 ❄️', 'Flauschig warm – das Geschenk, das immer passt.', 10, 'wellness', 'gemuetlich', '3-99', '', 'Kuschelsocken {Damen|Herren}', true),
   p('aermeldecke', 'Kuscheldecke mit Ärmeln', '🛋️ 📺', 'Warm eingepackt und trotzdem Hände frei für die Fernbedienung.', 25, 'wellness wohnen film', 'gemuetlich lustig', '10-99', '', 'Kuscheldecke mit Ärmeln', true),
   p('waermflasche', 'Wärmflasche mit Strickbezug', '🧶 ♨️', 'Der Klassiker gegen kalte Füße.', 12, 'wellness', 'gemuetlich', '4-99', '', 'Wärmflasche Strickbezug', true),
   p('duftkerzen', 'Duftkerzen-Set', '🕯️ 🌸', 'Wohlige Düfte für entspannte Abende.', 20, 'wellness wohnen', 'gemuetlich', '14-99', '', 'Duftkerzen Geschenkset', true),

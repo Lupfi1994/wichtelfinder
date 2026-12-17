@@ -130,9 +130,61 @@ INTERESTS.forEach(([id, e, n]) => {
   });
 });
 
+/* ---------- Ganzjährige Geschenkideen (Geburtstag, Muttertag) ---------- */
+const XMAS = new Set(['ausstecher', 'gluehwein', 'poporutscher', 'eiskratzer', 'schneekugel', 'weihnachtstasse', 'weihnachtspulli', 'weihnachtsmuetze']);
+const YEARLY = PRODUCTS.filter(p => !XMAS.has(p.id) && !/weihnacht|advent/i.test(p.n + p.d));
+const adultMix = g => p => new RegExp(g, 'i').test(p.g) || (!p.g && p.lo <= 25 && p.hi >= 45 && (p.u || p.q.includes('{')));
+const MOM_I = ['kaffee', 'kochen', 'naschen', 'wellness', 'beauty', 'garten', 'wohnen', 'lesen', 'kreativ', 'reisen', 'drinks'];
+const momRank = p => p.i.filter(i => ['wellness', 'beauty', 'garten', 'kaffee', 'wohnen'].includes(i)).length * 2 + (/w/i.test(p.g) ? 1 : 0) + (p.v.includes('gemuetlich') || p.v.includes('edel') ? 1 : 0);
+const MOM = YEARLY.filter(p => p.lo <= 35 && p.hi >= 60 && !/m/i.test(p.g) && (/w/i.test(p.g) || p.i.some(i => MOM_I.includes(i))) && !p.v.includes('lustig'));
+const mday = (() => { const n = new Date(TODAY); for (const y of [n.getFullYear(), n.getFullYear() + 1]) { const d = new Date(y, 4, 1); d.setDate(1 + (7 - d.getDay()) % 7 + 7); if (d >= n) return d; } })();
+const MDAY = mday.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const GIFT = { kind: 'gift', group: 'gift' };
+add({ ...GIFT, url: '/geschenkideen/', name: 'Alle Anlässe', h1: 'Geschenkideen für jeden Anlass', subj: 'für jeden Anlass', noun: ['Geschenk', 'Geschenke'],
+  title: `Geschenkideen ${YEAR}: ${YEARLY.length} Ideen für Geburtstag, Muttertag & Co. | Wichtelfinder`,
+  desc: `${YEARLY.length} Geschenkideen nach Budget, Alter und Interessen – für Geburtstag, Muttertag, Kollegen und Freunde. Kleine Geschenke von ca. ${range(YEARLY)}.`,
+  intro: 'Nicht nur zum Wichteln: Hier findest du kleine und mittlere Geschenke, die das ganze Jahr passen – zum Geburtstag, zum Muttertag, als Dankeschön oder einfach so. Alle Ideen sind nach Preis sortiert.',
+  items: YEARLY });
+add({ ...GIFT, url: '/geschenkideen/geburtstag/', name: '🎂 Geburtstag', h1: 'Geburtstagsgeschenke: kleine Ideen, die Freude machen', subj: 'für Freunde, Kollegen und Familie', noun: ['Geburtstagsgeschenk', 'Geburtstagsgeschenke'],
+  title: `Geburtstagsgeschenke ${YEAR}: ${YEARLY.length} kleine Ideen | Wichtelfinder`,
+  desc: `Geburtstagsgeschenk gesucht? ${YEARLY.length} Ideen für Freunde, Kollegen und Familie – nach Budget und Interessen, von ca. ${range(YEARLY)}.`,
+  intro: 'Ein Geburtstag steht an und dir fehlt die zündende Idee? Hier sind kleine Geburtstagsgeschenke für Freunde, Kollegen und Familie – von lustig über gemütlich bis praktisch. Tipp: Mit dem Geschenk-Finder bekommst du in sechs Fragen Ideen, die zu Alter und Interessen passen.',
+  items: YEARLY });
+add({ ...GIFT, url: '/geschenkideen/geburtstag-frau/', name: 'Geburtstag Frau', h1: 'Geburtstagsgeschenke für Frauen', subj: 'für Frauen', rank: p => (/w/i.test(p.g) ? 2 : 0) + momRank(p) / 2, noun: ['Geburtstagsgeschenk', 'Geburtstagsgeschenke'], o: { g: 'w' },
+  title: `Geburtstagsgeschenke für Frauen ${YEAR}: Ideen für Freundin, Kollegin & Mama | Wichtelfinder`,
+  desc: 'Geburtstagsgeschenke für Frauen: Wellness, Genuss, Deko und kleine Gadgets – passende Ideen für Freundin, Kollegin, Schwester oder Mama.',
+  intro: 'Du suchst ein Geburtstagsgeschenk für eine Frau? Diese Ideen kommen bei Freundinnen, Kolleginnen und in der Familie gut an – von Wellness und Genuss bis zu kleinen Gadgets. Bei Kleidung führen die Links direkt zu Damenmodellen.',
+  items: YEARLY.filter(adultMix('w')) });
+add({ ...GIFT, url: '/geschenkideen/geburtstag-mann/', name: 'Geburtstag Mann', h1: 'Geburtstagsgeschenke für Männer', subj: 'für Männer', rank: p => (/m/i.test(p.g) ? 3 : 0) + p.i.filter(i => ['technik', 'heimwerken', 'drinks', 'outdoor', 'gaming', 'sport'].includes(i)).length, noun: ['Geburtstagsgeschenk', 'Geburtstagsgeschenke'], o: { g: 'm' },
+  title: `Geburtstagsgeschenke für Männer ${YEAR}: Ideen für Freund, Kollegen & Papa | Wichtelfinder`,
+  desc: 'Geburtstagsgeschenke für Männer: Gadgets, Grillzubehör, Genuss und Werkzeug – passende Ideen für Freund, Kollegen, Bruder oder Papa.',
+  intro: 'Männer zum Geburtstag beschenken muss nicht schwer sein: Von Gadgets und Grillzubehör über Genuss bis zum Werkzeug ist hier für jeden Typ etwas dabei. Bei Kleidung führen die Links direkt zu Herrenmodellen.',
+  items: YEARLY.filter(adultMix('m')) });
+add({ ...GIFT, url: '/geschenkideen/geburtstag-kinder/', name: 'Kindergeburtstag', h1: 'Geschenke zum Kindergeburtstag', subj: 'zum Kindergeburtstag', rank: p => (p.hi <= 16 ? 3 : 0) + p.i.filter(i => ['spiele', 'kreativ', 'technik', 'outdoor'].includes(i)).length, noun: ['Geschenk', 'Geschenke'], o: { age: 8 },
+  title: `Geschenke zum Kindergeburtstag ${YEAR}: Ideen für 6- bis 12-Jährige | Wichtelfinder`,
+  desc: 'Mitbringsel und Geschenke zum Kindergeburtstag: spannende, kreative und lustige Ideen für Kinder von etwa 6 bis 12 Jahren – mit kleinem Budget.',
+  intro: 'Dein Kind ist zum Kindergeburtstag eingeladen? Diese Geschenke eignen sich für Kinder von etwa 6 bis 12 Jahren, passen in ein kleines Budget und machen garantiert Spaß – vom Experimentierset bis zum Spiel.',
+  items: YEARLY.filter(p => p.lo <= 8 && p.hi >= 6 && !/[WM]/.test(p.g)) });
+add({ ...GIFT, url: '/geschenkideen/geburtstag-unter-20-euro/', name: 'Geburtstag unter 20 €', h1: 'Geburtstagsgeschenke unter 20 Euro', subj: 'unter 20 Euro', noun: ['Geburtstagsgeschenk', 'Geburtstagsgeschenke'],
+  title: `Geburtstagsgeschenke unter 20 € – kleine Ideen ${YEAR} | Wichtelfinder`,
+  desc: 'Kleine Geburtstagsgeschenke bis 20 Euro: originell, lustig oder praktisch – ideal für Kollegen, Bekannte und Freunde.',
+  intro: 'Ein kleines Geschenk reicht? Diese Geburtstagsgeschenke kosten höchstens rund 20 Euro und sehen trotzdem nach mehr aus – perfekt für Kollegen, Bekannte und Freunde.',
+  items: YEARLY.filter(p => p.pr <= 20) });
+add({ ...GIFT, url: '/geschenkideen/muttertag/', name: '💐 Muttertag', h1: 'Geschenke zum Muttertag', subj: 'für Mama', rank: momRank, noun: ['Muttertagsgeschenk', 'Muttertagsgeschenke'], o: { g: 'w', age: 50 },
+  title: `Muttertagsgeschenke ${mday.getFullYear()}: ${MOM.length} liebevolle Ideen für Mama | Wichtelfinder`,
+  desc: `Muttertag ist am ${MDAY}. ${MOM.length} Geschenkideen für Mama: Wellness, Genuss, Garten und Gemütliches – von ca. ${range(MOM)}.`,
+  intro: `Muttertag ist am ${MDAY} – Zeit, Danke zu sagen. Diese Ideen bringen Mama zum Lächeln: von Wellness und Genuss über Garten bis zu Gemütlichem für zu Hause. Tipp: Rechtzeitig bestellen, denn kurz vor Muttertag sind beliebte Artikel oft knapp.`,
+  items: MOM });
+add({ ...GIFT, url: '/geschenkideen/muttertag-unter-20-euro/', name: 'Muttertag unter 20 €', h1: 'Kleine Muttertagsgeschenke unter 20 Euro', subj: 'unter 20 Euro', rank: momRank, noun: ['Muttertagsgeschenk', 'Muttertagsgeschenke'], o: { g: 'w', age: 50 },
+  title: `Kleine Muttertagsgeschenke unter 20 € (${mday.getFullYear()}) | Wichtelfinder`,
+  desc: `Kleine Geschenke zum Muttertag am ${MDAY}: liebevolle Ideen für Mama bis 20 Euro.`,
+  intro: 'Es muss nicht teuer sein: Diese kleinen Muttertagsgeschenke kosten höchstens rund 20 Euro und zeigen trotzdem, dass du an sie gedacht hast – ideal auch als Geschenk von Kindern.',
+  items: MOM.filter(p => p.pr <= 20) });
+
 /* ---------- Bausteine ---------- */
 const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];
-const pillNav = cur => `<div class="pill-groups">${GROUPS.map(([g, label]) => `<div class="pill-group"><span class="pg-label">${label}</span><div class="pills static-pills">${pages.filter(x => x.group === g).map(x => `<a class="pill ${x === cur ? 'on' : ''}" href="${x.url}">${x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</a>`).join('')}</div></div>`).join('')}</div>`;
+const GIFT_GROUPS = [['gift', 'Ganzjährig']];
+const pillNav = (cur, groups = cur && cur.kind === 'gift' ? GIFT_GROUPS : GROUPS) => `<div class="pill-groups">${groups.map(([g, label]) => `<div class="pill-group"><span class="pg-label">${label}</span><div class="pills static-pills">${pages.filter(x => x.group === g).map(x => `<a class="pill ${x === cur ? 'on' : ''}" href="${x.url}">${x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</a>`).join('')}</div></div>`).join('')}</div>`;
 const FOOTER_LINKS = pages.filter(p => p.group !== 'interest').concat(pages.filter(p => p.group === 'interest').slice(0, 8));
 
 const NAV = `<nav class="nav-links">
@@ -149,7 +201,7 @@ const footer = `<footer class="footer">
   <div class="wrap footer-inner">
     <div><a href="/" class="logo small"><span class="logo-mark">🎁</span>Wichtelfinder</a>
     <p class="muted">Geschenkideen und Wunschlisten fürs Wichteln – zu Weihnachten, im Büro und zu jedem Anlass.</p></div>
-    <div class="footer-links"><a href="/wichtel-generator/">Wichtel-Generator</a><a href="/wichteln/">Wichteln-Ratgeber</a><a href="/wichtelgeschenke/">Alle Wichtelgeschenke</a><a href="/#/impressum">Impressum</a><a href="/#/datenschutz">Datenschutz</a></div>
+    <div class="footer-links"><a href="/wichtel-generator/">Wichtel-Generator</a><a href="/wichteln/">Wichteln-Ratgeber</a><a href="/wichtelgeschenke/">Alle Wichtelgeschenke</a><a href="/geschenkideen/">Geschenkideen</a><a href="/#/impressum">Impressum</a><a href="/#/datenschutz">Datenschutz</a></div>
   </div>
   <div class="wrap seo-links">${FOOTER_LINKS.map(p => `<a href="${p.url}">${esc(p.h1)}</a>`).join('')}</div>
   <div class="wrap disclosure">Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Links zu Amazon sind Affiliate-Links – für dich entstehen keine Mehrkosten. Preise sind ungefähre Richtwerte. Stand: ${new Date(TODAY).toLocaleDateString('de-DE')}</div>
@@ -211,17 +263,35 @@ function writePage(url, html) {
 pages.forEach(pg => {
   const items = [...pg.items].sort((a, b) => a.pr - b.pr || a.n.localeCompare(b.n, 'de'));
   const subj = pg.subj || pg.h1.replace(/^Wichtelgeschenke\s*/, '').replace(/:.*$/, '') || 'für jeden';
-  const top = [...pg.items].sort((a, b) => (b.u - a.u) || Math.abs(a.pr - 15) - Math.abs(b.pr - 15) || a.n.localeCompare(b.n, 'de')).slice(0, 5);
+  const top = [...pg.items].sort((a, b) => (pg.rank ? pg.rank(b) - pg.rank(a) : 0) || (b.u - a.u) || Math.abs(a.pr - 15) - Math.abs(b.pr - 15) || a.n.localeCompare(b.n, 'de')).slice(0, 5);
   const cheap = items.slice(0, 3);
   const list = arr => arr.map(p => `${p.n} (ca. ${p.pr} €)`).join(', ').replace(/, ([^,]*)$/, ' und $1');
   const under = x => items.filter(p => p.pr <= x).length;
+  const [noun, nounPl] = pg.noun || ['Wichtelgeschenk', 'Wichtelgeschenke'];
+  const gift = pg.kind === 'gift';
   const faq = [
-    [`Was ist ein gutes Wichtelgeschenk ${subj}?`, `Besonders gut kommen ${list(top.slice(0, 3))} an. Insgesamt findest du hier ${items.length} Ideen ${subj}, sortiert nach Preis.`],
-    [`Wie viel kostet ein Wichtelgeschenk ${subj}?`, `Die Ideen auf dieser Seite kosten ungefähr ${range(items)}. ${under(10)} davon liegen bei bis zu 10 €, ${under(20)} bei bis zu 20 €. Die Preise sind ungefähre Richtwerte und schwanken bei Amazon je nach Variante.`],
-    [`Was sind günstige Wichtelgeschenke ${subj}?`, `Die günstigsten Ideen sind ${list(cheap)}.`]
+    [`Was ist ein gutes ${noun} ${subj}?`, `Besonders gut kommen ${list(top.slice(0, 3))} an. Insgesamt findest du hier ${items.length} Ideen ${subj}, sortiert nach Preis.`],
+    [`Wie viel kostet ein ${noun} ${subj}?`, `Die Ideen auf dieser Seite kosten ungefähr ${range(items)}. ${under(10)} davon liegen bei bis zu 10 €, ${under(20)} bei bis zu 20 €. Die Preise sind ungefähre Richtwerte und schwanken bei Amazon je nach Variante.`],
+    [`Was sind günstige ${nounPl} ${subj}?`, `Die günstigsten Ideen sind ${list(cheap)}.`]
   ];
   pg.faq = faq; pg.top = list(top);
-  const trail = pg.url === '/wichtelgeschenke/' ? [['Start', '/'], ['Wichtelgeschenke', pg.url]] : [['Start', '/'], ['Wichtelgeschenke', '/wichtelgeschenke/'], [pg.name, pg.url]];
+  const [hubName, hubUrl] = gift ? ['Geschenkideen', '/geschenkideen/'] : ['Wichtelgeschenke', '/wichtelgeschenke/'];
+  const trail = pg.url === hubUrl ? [['Start', '/'], [hubName, hubUrl]] : [['Start', '/'], [hubName, hubUrl], [pg.name.replace(/^\W+\s/u, ''), pg.url]];
+  const tips = gift ? `<h2>Tipps für das passende Geschenk</h2>
+    <ul>
+      <li><strong>Interessen zuerst:</strong> Ein kleines Geschenk zum Hobby wirkt persönlicher als ein teures ohne Bezug.</li>
+      <li><strong>Wunschliste fragen:</strong> Mit der <a href="/#/wunschliste">Wunschliste</a> kann sich jede Person etwas aussuchen und den Link teilen.</li>
+      <li><strong>Persönliche Note:</strong> Eine handgeschriebene Karte macht auch aus einem kleinen Geschenk etwas Besonderes.</li>
+      <li><strong>Rechtzeitig bestellen:</strong> Achte bei Amazon auf das angezeigte Lieferdatum, damit das Geschenk pünktlich ankommt.</li>
+    </ul>
+    <p>Auf der Suche nach Wichtelgeschenken? Hier geht's zu allen <a href="/wichtelgeschenke/">Wichtelgeschenken</a>.</p>` : `<h2>Tipps für das passende Wichtelgeschenk</h2>
+    <ul>
+      <li><strong>Budget einhalten:</strong> Bleib nah an der vereinbarten Grenze – deutlich teurere Geschenke setzen andere unter Druck.</li>
+      <li><strong>Wunschliste nutzen:</strong> Wenn es eine <a href="/#/wunschliste">Wunschliste</a> gibt, schau zuerst dort nach.</li>
+      <li><strong>Lieber verbrauchbar:</strong> Wenn du die Person kaum kennst, sind Genuss-, Wellness- oder Spiel-Geschenke sicherer als Deko.</li>
+      <li><strong>Rechtzeitig bestellen:</strong> In der Adventszeit dauert der Versand oft länger – plane ein paar Tage Puffer ein.</li>
+    </ul>
+    <p>Mehr zu Regeln, Varianten und Ablauf liest du im <a href="/wichteln/">Wichteln-Ratgeber</a>. Ganzjährige Ideen findest du unter <a href="/geschenkideen/">Geschenkideen für Geburtstag & Muttertag</a>.</p>`;
   const body = `<div class="wrap">
   ${crumbs(trail)}
   <div class="page-head"><h1>${esc(pg.h1)}</h1><p>${esc(pg.intro)}</p>
@@ -229,16 +299,9 @@ pages.forEach(pg => {
   ${pillNav(pg)}
   <p class="count">${items.length} Ideen · zuletzt aktualisiert am ${new Date(TODAY).toLocaleDateString('de-DE')}</p>
   <div class="grid">${items.map((p, i) => card(p, i, pg.o)).join('')}</div>
-  ${ctaBand}
+  ${gift ? ctaBand.replace('Wichtelgeschenke, die wirklich passen', 'Geschenkideen, die wirklich passen') : ctaBand}
   <section class="prose" style="padding-bottom:24px">
-    <h2>Tipps für das passende Wichtelgeschenk</h2>
-    <ul>
-      <li><strong>Budget einhalten:</strong> Bleib nah an der vereinbarten Grenze – deutlich teurere Geschenke setzen andere unter Druck.</li>
-      <li><strong>Wunschliste nutzen:</strong> Wenn es eine <a href="/#/wunschliste">Wunschliste</a> gibt, schau zuerst dort nach.</li>
-      <li><strong>Lieber verbrauchbar:</strong> Wenn du die Person kaum kennst, sind Genuss-, Wellness- oder Spiel-Geschenke sicherer als Deko.</li>
-      <li><strong>Rechtzeitig bestellen:</strong> In der Adventszeit dauert der Versand oft länger – plane ein paar Tage Puffer ein.</li>
-    </ul>
-    <p>Mehr zu Regeln, Varianten und Ablauf liest du im <a href="/wichteln/">Wichteln-Ratgeber</a>.</p>
+    ${tips}
     <h2>Häufige Fragen</h2>
     <div class="faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
   </section>
@@ -365,7 +428,7 @@ const seoHead = `<!--SEO-->
 const staticBlock = `<!--STATIC-->
   <section id="seo-home" class="section"><div class="wrap">
     <div class="section-head"><div><h2>Wichtelgeschenke nach Budget, Person & Interessen</h2><p>${PRODUCTS.length} Ideen – direkt zur passenden Auswahl.</p></div></div>
-    ${pillNav(null)}
+    ${pillNav(null, GROUPS.concat(GIFT_GROUPS))}
     <div class="prose" style="margin-top:48px">
       <h2>Wichteln – kurz erklärt</h2>
       <p><strong>Wichteln</strong> ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau einen anderen Menschen beschenkt – meist anonym und mit vereinbartem Budget. Wichtelfinder hilft dir dabei: Der <a href="/#/quiz">Geschenk-Finder</a> schlägt nach sechs Fragen passende Wichtelgeschenke vor, und mit der <a href="/#/wunschliste">Wunschliste</a> kannst du dir selbst etwas wünschen und den Link an deinen Wichtel schicken. Alles kostenlos und ohne Anmeldung.</p>
@@ -428,7 +491,7 @@ Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau 
 - [Wichtel-Generator: Lose online ziehen, per WhatsApp/E-Mail einladen](${SITE}/wichtel-generator/)
 - [Wichteln: Regeln, Ablauf, Varianten & FAQ](${SITE}/wichteln/)
 
-## Wichtelgeschenke
+## Wichtelgeschenke und Geschenkideen (Geburtstag, Muttertag)
 ${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc} Top-Ideen: ${p.top}.`).join('\n')}
 
 ## Tools
