@@ -378,7 +378,7 @@ function wunschliste() {
     $('#wl-list').innerHTML = items.length ? `<div class="wl-items">${items.map(it => {
       const x = itemView(it);
       return `<div class="wl-item" style="--tint:${x.tint}">
-        <div class="em">${x.emoji}</div>
+        <div class="em">${esc(x.emoji)}</div>
         <div style="min-width:0"><h3>${esc(x.title)}</h3><input class="note" data-note="${it.id}" placeholder="+ Notiz (Größe, Farbe …)" value="${esc(x.note)}" maxlength="80"></div>
         <div class="wl-actions">
           <a class="btn btn-amz btn-sm" href="${esc(x.link)}" target="_blank" rel="sponsored noopener">Amazon ${ICON.ext}</a>
@@ -448,9 +448,10 @@ function sharedList(code) {
     app.innerHTML = `<div class="wrap"><div class="empty"><div class="big">🤔</div>Diese Wunschliste konnte nicht geladen werden.<br><br><a href="#/wunschliste" class="btn btn-primary btn-sm">Eigene Liste erstellen</a></div></div>`;
     return;
   }
-  const items = d.i.map(r => r[0] ? { pid: r[0], note: r[1] } : { note: r[1], title: r[2], emoji: r[3], url: amzFromUrl(r[4] || '') || '', q: r[5] })
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const items = d.i.filter(Array.isArray).slice(0, 100).map(r => r[0] ? { pid: str(r[0], 40), note: str(r[1], 200) } : { note: str(r[1], 200), title: str(r[2], 120), emoji: [...str(r[3], 16)].slice(0, 2).join(''), url: amzFromUrl(str(r[4], 500)) || '', q: str(r[5], 120) })
     .filter(it => !it.pid || byId[it.pid]);
-  const name = (d.n || '').trim();
+  const name = str(d.n, 60).trim();
   app.innerHTML = `<div class="wrap">
     <div class="shared-hero">
       <div class="giftbox">🎁</div>
@@ -460,7 +461,7 @@ function sharedList(code) {
     <div class="shared-list wl-items">${items.map(it => {
       const x = itemView(it);
       return `<div class="wl-item" style="--tint:${x.tint}">
-        <div class="em">${x.emoji}</div>
+        <div class="em">${esc(x.emoji)}</div>
         <div style="min-width:0"><h3>${esc(x.title)}</h3>${x.note ? `<div class="muted" style="font-size:14px">${esc(x.note)}</div>` : ''}</div>
         <div class="wl-actions"><a class="btn btn-amz btn-sm" href="${esc(x.link)}" target="_blank" rel="sponsored noopener">Bei Amazon ansehen ${ICON.ext}</a></div>
       </div>`;
@@ -696,6 +697,10 @@ function gruppeDetail(id) {
 function los(code) {
   let d;
   try { d = deobf(code); } catch { d = null; }
+  if (d && typeof d === 'object') {
+    const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+    d = { g: str(d.g, 80), n: str(d.n, 60), t: str(d.t, 60), m: str(d.m, 300), d: /^\d{4}-\d{2}-\d{2}$/.test(d.d) ? d.d : '', b: Math.min(9999, Math.max(0, Math.round(+d.b) || 0)) };
+  }
   if (!d || !d.n || !d.t) {
     app.innerHTML = `<div class="wrap"><div class="empty"><div class="big">🤔</div>Dieser Los-Link ist ungültig oder unvollständig.<br>Bitte frag die Person, die das Wichteln organisiert, nach einem neuen Link.</div></div>`;
     return;
