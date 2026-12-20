@@ -405,5 +405,19 @@ const PRODUCTS = [
   p('ueberlebenspaket', 'Überlebenspaket fürs Büro', '🆘 😂', 'Kleine Notfallhelfer für stressige Arbeitstage.', 12, 'humor', 'lustig', '18-99', '', 'Überlebenspaket lustig Geschenk', true),
   p('spruchsocken', 'Socken mit Spruch', '🧦 😂', '„Wenn du das lesen kannst, bring mir Kaffee.“', 10, 'humor', 'lustig', '12-99', '', 'Socken mit Spruch lustig {Damen|Herren}', true),
   p('entscheidungswuerfel', 'Entscheidungswürfel', '🎲 🤷', '„Ja, nein, vielleicht“ – für schwere Entscheidungen.', 8, 'humor spiele', 'lustig', '12-99', '', 'Entscheidungswürfel', true),
-  p('muhdose', 'Muhdose', '🐄 😂', 'Umdrehen und muhen lassen – Nostalgie garantiert.', 6, 'humor', 'lustig', '4-99', '', 'Muhdose')
+  p('muhdose', 'Muhdose', '🐄 😂', 'Umdrehen und muhen lassen – Nostalgie garantiert.', 6, 'humor', 'lustig', '4-99', '', 'Muhdose'),
+  // Valentinstag & Paare (nur für Valentinstag, nicht beim Wichteln)
+  p('ewigerose', 'Ewige Rose im Glas', '🌹 ✨', 'Echte, haltbar gemachte Rose unter der Glaskuppel – blüht jahrelang.', 35, 'wohnen', 'edel', '16-99', '', 'Ewige Rose im Glas'),
+  p('liebesgutscheine', 'Gutscheinheft für Paare', '💌 🎟️', 'Frühstück ans Bett, Massage, Filmabend – zum Einlösen, wann immer ihr wollt.', 8, 'kreativ', 'gemuetlich lustig', '16-99', '', 'Gutscheinheft für Paare'),
+  p('paarfragen', 'Fragenspiel für Paare', '💬 ❤️', 'Fragen, die ihr euch noch nie gestellt habt – für tiefe Gespräche und viel Lachen.', 15, 'spiele', 'gemuetlich', '18-99', '', 'Fragenspiel für Paare'),
+  p('liebesbuch', 'Buch „Was ich an dir liebe“', '📖 💕', 'Zum Ausfüllen: persönliche Liebeserklärung Seite für Seite.', 12, 'kreativ', 'gemuetlich', '16-99', '', 'Was ich an dir liebe Buch zum Ausfüllen'),
+  p('paartassen', 'Pärchen-Tassen', '☕ 💑', 'Zwei Tassen, die erst zusammen ein Ganzes ergeben.', 20, 'kaffee', 'gemuetlich lustig', '18-99', '', 'Pärchen Tassen'),
+  p('dateideen', 'Date-Ideen zum Rubbeln', '🎯 💘', '50 Date-Ideen hinter Rubbelfeldern – Schluss mit „Was machen wir heute?“.', 20, 'spiele reisen', 'lustig', '18-99', '', 'Rubbel Date Ideen Paare'),
+  p('rosenbaer', 'Rosenbär', '🧸 🌹', 'Teddy aus Hunderten Schaumrosen – ein echter Hingucker.', 30, 'wohnen', 'edel', '14-99', 'w', 'Rosenbär'),
+  p('massagekerze', 'Massagekerze', '🕯️ 💆', 'Schmilzt zu warmem Massageöl – für einen entspannten Abend zu zweit.', 15, 'wellness', 'edel', '18-99', '', 'Massagekerze'),
+  p('sternenkarte', 'Personalisierte Sternenkarte', '🌌 💫', 'Der Sternenhimmel eures besonderen Tages als Poster.', 30, 'wohnen', 'edel', '18-99', '', 'Sternenkarte personalisiert Poster'),
+  p('herzkette', 'Kette mit Herzanhänger', '💖 ✨', 'Zarter Schmuck, der jeden Tag an dich erinnert.', 30, 'beauty', 'edel', '16-99', 'W', 'Kette Herz Anhänger Damen')
 ];
+
+// Romantische Ideen: nur für Valentinstag, nicht in Wichtel-Listen
+const LOVE = new Set(['ewigerose', 'liebesgutscheine', 'paarfragen', 'liebesbuch', 'paartassen', 'dateideen', 'rosenbaer', 'massagekerze', 'sternenkarte', 'herzkette']);

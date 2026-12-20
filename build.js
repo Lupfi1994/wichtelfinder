@@ -5,8 +5,10 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const D = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';({CONFIG,INTERESTS,VIBES,PRICE_STEPS,TINTS,PRODUCTS})');
-const { CONFIG, INTERESTS, PRICE_STEPS, TINTS, PRODUCTS } = D;
+const D = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';({CONFIG,INTERESTS,VIBES,PRICE_STEPS,TINTS,PRODUCTS,LOVE})');
+const { CONFIG, INTERESTS, PRICE_STEPS, TINTS, LOVE } = D;
+const ALL = D.PRODUCTS;
+const PRODUCTS = ALL.filter(p => !LOVE.has(p.id)); // romantische Ideen nur auf den Valentinstag-Seiten
 const SITE = CONFIG.siteUrl.replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 const YEAR = new Date().getFullYear();
@@ -17,12 +19,13 @@ const qText = (p, g = '', age = 0) => p.q.replace(/\{([^|}]*)\|([^}]*)\}/, (_, w
   age && age < 14 && w === 'Damen' ? (g === 'w' ? 'Mädchen' : g === 'm' ? 'Jungen' : 'Kinder') : g === 'w' ? w : g === 'm' ? m : '').replace(/\s+/g, ' ').trim();
 const amzFor = (p, o = {}) => amz(qText(p, o.g, o.age));
 const iName = Object.fromEntries(INTERESTS.map(([id, , n]) => [id, n]));
+const TIPS = require('./tips.js');
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 const range = items => `${Math.min(...items.map(p => p.pr))} bis ${Math.max(...items.map(p => p.pr))} €`;
 
 // Plausibilitätsprüfung der Daten
 const seen = new Set();
-PRODUCTS.forEach(p => { if (seen.has(p.id)) console.warn('⚠ Doppelte ID: ' + p.id); seen.add(p.id); p.i.forEach(i => iName[i] || console.warn(`⚠ Unbekanntes Interesse "${i}" bei ${p.id}`)); });
+ALL.forEach(p => { if (seen.has(p.id)) console.warn('⚠ Doppelte ID: ' + p.id); seen.add(p.id); p.i.forEach(i => iName[i] || console.warn(`⚠ Unbekanntes Interesse "${i}" bei ${p.id}`)); });
 
 /* ---------- Seitendefinitionen ---------- */
 const SLUG = {
@@ -200,6 +203,32 @@ add({ ...GIFT, url: '/geschenkideen/opa/', name: '👴 Opa', h1: 'Geschenke für
   intro: 'Opa wünscht sich angeblich nichts? Diese Ideen kommen trotzdem gut an – zum Geburtstag, zu Weihnachten, zum Vatertag oder einfach so. Von Garten und Werkzeug über Genuss bis zu Spielen für gemeinsame Nachmittage. Tipp: Gemeinsame Zeit ist für viele Großeltern das schönste Geschenk – ein Spiel oder ein Ausflug verbindet beides.',
   items: OPA });
 
+/* ---------- Valentinstag ---------- */
+const vday = (() => { const n = new Date(TODAY); for (const y of [n.getFullYear(), n.getFullYear() + 1]) { const d = new Date(y, 1, 14); if (d >= n) return d; } })();
+const VDAY = vday.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const VAL_I = ['wellness', 'beauty', 'naschen', 'drinks', 'kochen', 'wohnen', 'film', 'reisen', 'kaffee', 'musik', 'kreativ', 'spiele'];
+const VAL = ALL.filter(p => LOVE.has(p.id) || (!XMAS.has(p.id) && !/weihnacht|advent/i.test(p.n + p.d) && p.lo <= 25 && p.hi >= 40 && !p.i.includes('humor')
+  && (p.v.includes('edel') || p.v.includes('gemuetlich')) && p.i.some(i => VAL_I.includes(i))));
+const VAL_TOP = { all: ['ewigerose', 'liebesbuch', 'sternenkarte', 'dateideen', 'massagekerze'], sie: ['herzkette', 'ewigerose', 'liebesbuch', 'rosenbaer', 'massagekerze'], ihn: ['dateideen', 'liebesbuch', 'whiskysteine', 'paarfragen', 'sternenkarte'] };
+const valRank = (key, extra) => p => (VAL_TOP[key].includes(p.id) ? 40 - VAL_TOP[key].indexOf(p.id) : 0) + (LOVE.has(p.id) ? 10 : 0) + (p.v.includes('edel') ? 2 : 0) + extra(p);
+const VAL_TIP = 'Valentinstag ist am ' + VDAY + '. Tipp: Rechtzeitig bestellen – in der Woche davor sind beliebte Geschenke oft knapp und der Versand dauert länger.';
+add({ ...GIFT, url: '/geschenkideen/valentinstag/', name: '💘 Valentinstag', h1: 'Valentinstagsgeschenke: romantische Ideen', subj: 'zum Valentinstag', rank: valRank('all', p => p.i.filter(i => ['wellness', 'naschen', 'wohnen'].includes(i)).length), noun: ['Valentinstagsgeschenk', 'Valentinstagsgeschenke'], o: { age: 30 },
+  title: `Valentinstagsgeschenke ${vday.getFullYear()}: ${VAL.length} romantische Ideen | Wichtelfinder`,
+  desc: `Valentinstag am ${VDAY}: ${VAL.length} romantische Geschenkideen für Partnerin und Partner – von der ewigen Rose bis zum Date-Rubbellos, ca. ${range(VAL)}.`,
+  intro: 'Du suchst ein Geschenk zum Valentinstag? Hier findest du romantische, persönliche und genussvolle Ideen für deine Partnerin oder deinen Partner – von kleinen Aufmerksamkeiten bis zum besonderen Geschenk. ' + VAL_TIP,
+  items: VAL });
+const VAL_W = VAL.filter(p => !/m/i.test(p.g)), VAL_M = VAL.filter(p => !/w/i.test(p.g));
+add({ ...GIFT, url: '/geschenkideen/valentinstag-fuer-sie/', name: 'Valentinstag für sie', h1: 'Valentinstagsgeschenke für sie', subj: 'für sie', rank: valRank('sie', p => (/w/i.test(p.g) ? 2 : 0) + p.i.filter(i => ['wellness', 'beauty', 'naschen', 'wohnen'].includes(i)).length), noun: ['Valentinstagsgeschenk', 'Valentinstagsgeschenke'], o: { g: 'w', age: 30 },
+  title: `Valentinstagsgeschenke für sie ${vday.getFullYear()}: ${VAL_W.length} Ideen für Freundin & Frau | Wichtelfinder`,
+  desc: `Valentinstagsgeschenk für deine Freundin oder Frau: ${VAL_W.length} romantische Ideen – Schmuck, Wellness, Genuss und Persönliches, ca. ${range(VAL_W)}.`,
+  intro: 'Ein Valentinstagsgeschenk für deine Freundin oder Frau, das von Herzen kommt: von Schmuck und Wellness über Süßes bis zu persönlichen Ideen zum Ausfüllen. ' + VAL_TIP,
+  items: VAL_W });
+add({ ...GIFT, url: '/geschenkideen/valentinstag-fuer-ihn/', name: 'Valentinstag für ihn', h1: 'Valentinstagsgeschenke für ihn', subj: 'für ihn', rank: valRank('ihn', p => (/m/i.test(p.g) ? 2 : 0) + p.i.filter(i => ['drinks', 'kochen', 'spiele', 'film', 'musik'].includes(i)).length - (/w/i.test(p.g) ? 3 : 0) - (p.i.includes('beauty') ? 2 : 0)), noun: ['Valentinstagsgeschenk', 'Valentinstagsgeschenke'], o: { g: 'm', age: 30 },
+  title: `Valentinstagsgeschenke für ihn ${vday.getFullYear()}: ${VAL_M.length} Ideen für Freund & Mann | Wichtelfinder`,
+  desc: `Valentinstagsgeschenk für deinen Freund oder Mann: ${VAL_M.length} Ideen – Genuss, gemeinsame Erlebnisse und Persönliches, ca. ${range(VAL_M)}.`,
+  intro: 'Männer zum Valentinstag beschenken? Diese Ideen kommen an: Genuss, gemeinsame Erlebnisse wie Spieleabend oder Date-Ideen und persönliche Geschenke, die zeigen, dass du ihn kennst. ' + VAL_TIP,
+  items: VAL_M });
+
 /* ---------- Bausteine ---------- */
 const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];
 const GIFT_GROUPS = [['gift', 'Ganzjährig']];
@@ -220,7 +249,7 @@ const footer = `<footer class="footer">
   <div class="wrap footer-inner">
     <div><a href="/" class="logo small"><span class="logo-mark">🎁</span>Wichtelfinder</a>
     <p class="muted">Geschenkideen und Wunschlisten fürs Wichteln – zu Weihnachten, im Büro und zu jedem Anlass.</p></div>
-    <div class="footer-links"><a href="/wichtel-generator/">Wichtel-Generator</a><a href="/wichteln/">Wichteln-Ratgeber</a><a href="/wichtelgeschenke/">Alle Wichtelgeschenke</a><a href="/geschenkideen/">Geschenkideen</a><a href="/#/impressum">Impressum</a><a href="/#/datenschutz">Datenschutz</a></div>
+    <div class="footer-links"><a href="/wichtel-generator/">Wichtel-Generator</a><a href="/wichteln/">Wichteln-Ratgeber</a><a href="/wichtelgeschenke/">Alle Wichtelgeschenke</a><a href="/geschenkideen/">Geschenkideen</a><a href="/ueber-uns/">Über Wichtelfinder</a><a href="/#/impressum">Impressum</a><a href="/#/datenschutz">Datenschutz</a></div>
   </div>
   <div class="wrap seo-links">${FOOTER_LINKS.map(p => `<a href="${p.url}">${esc(p.h1)}</a>`).join('')}</div>
   <div class="wrap disclosure">Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Links zu Amazon sind Affiliate-Links – für dich entstehen keine Mehrkosten. Preise sind ungefähre Richtwerte. Stand: ${new Date(TODAY).toLocaleDateString('de-DE')}</div>
@@ -253,6 +282,7 @@ ${schema.map(ld).join('\n')}
 ${header(ideas)}
 <main>${body}</main>
 ${footer}
+<script src="/season.js" defer></script>
 </body>
 </html>`;
 }
@@ -272,6 +302,18 @@ const ctaBand = `<section class="section"><div class="band"><div>
   <p>Sechs kurze Fragen zu Alter, Geschlecht, Interessen und Budget – und du bekommst Wichtelgeschenke, die wirklich passen.</p>
   <a href="/#/quiz" class="btn btn-ghost">Geschenk-Finder starten →</a></div><div class="band-art">✨</div></div></section>`;
 
+// Top 5 im Detail: für wen und worauf achten (Texte aus tips.js)
+const topDetail = (top, o) => {
+  const rows = top.filter(p => TIPS[p.id]);
+  if (rows.length < 3) return '';
+  return `<section class="top-detail"><h2>Unsere Top ${rows.length} im Detail</h2><ol>${rows.map(p => `<li style="--tint:${TINTS[p.i[0]] || '#F4EBDD'}">
+    <div class="td-em" aria-hidden="true">${p.e}</div>
+    <div class="td-body"><h3>${esc(p.n)} <span class="chip">ca. ${p.pr} €</span></h3><p>${esc(p.d)}</p>
+    <p><strong>Für wen:</strong> ${esc(TIPS[p.id][0])}</p><p><strong>Darauf achten:</strong> ${esc(TIPS[p.id][1])}</p>
+    <a class="btn btn-amz btn-sm" href="${amzFor(p, o)}" target="_blank" rel="sponsored nofollow noopener">Bei Amazon ansehen ↗</a></div></li>`).join('')}</ol></section>`;
+};
+const missingTips = new Set();
+
 /* ---------- Kategorie-Seiten schreiben ---------- */
 function writePage(url, html) {
   const dir = path.join(ROOT, ...url.split('/').filter(Boolean));
@@ -283,6 +325,7 @@ pages.forEach(pg => {
   const items = [...pg.items].sort((a, b) => a.pr - b.pr || a.n.localeCompare(b.n, 'de'));
   const subj = pg.subj || pg.h1.replace(/^Wichtelgeschenke\s*/, '').replace(/:.*$/, '') || 'für jeden';
   const top = [...pg.items].sort((a, b) => (pg.rank ? pg.rank(b) - pg.rank(a) : 0) || (b.u - a.u) || Math.abs(a.pr - 15) - Math.abs(b.pr - 15) || a.n.localeCompare(b.n, 'de')).slice(0, 5);
+  top.forEach(p => TIPS[p.id] || missingTips.add(p.id));
   const cheap = items.slice(0, 3);
   const list = arr => arr.map(p => `${p.n} (ca. ${p.pr} €)`).join(', ').replace(/, ([^,]*)$/, ' und $1');
   const under = x => items.filter(p => p.pr <= x).length;
@@ -316,6 +359,7 @@ pages.forEach(pg => {
   <div class="page-head"><h1>${esc(pg.h1)}</h1><p>${esc(pg.intro)}</p>
   <p class="answer"><strong>Unsere Top 5:</strong> ${esc(list(top))}.</p></div>
   ${pillNav(pg)}
+  ${topDetail(top, pg.o)}
   <p class="count">${items.length} Ideen · zuletzt aktualisiert am ${new Date(TODAY).toLocaleDateString('de-DE')}</p>
   <div class="grid">${items.map((p, i) => card(p, i, pg.o)).join('')}</div>
   ${gift ? ctaBand.replace('Wichtelgeschenke, die wirklich passen', 'Geschenkideen, die wirklich passen') : ctaBand}
@@ -432,6 +476,49 @@ writePage('/wichtel-generator/', layout({
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: GEN_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]
 }));
 
+/* ---------- Über Wichtelfinder ---------- */
+writePage('/ueber-uns/', layout({
+  url: '/ueber-uns/',
+  title: 'Über Wichtelfinder: wer dahintersteckt und wie die Ideen ausgewählt werden',
+  desc: 'Wichtelfinder ist ein kostenloses Projekt von Lukas: Lose ziehen, Wunschlisten teilen und Geschenkideen finden – ohne Anmeldung, ohne Tracking. So entstehen die Ideen.',
+  body: `<div class="wrap">
+  ${crumbs([['Start', '/'], ['Über Wichtelfinder', '/ueber-uns/']])}
+  <article class="prose">
+    <h1>Über Wichtelfinder</h1>
+    <p class="lead-p">Hallo, ich bin Lukas – hauptberuflich Bauingenieur. Wichtelfinder ist mein privates Projekt, und es ist aus einem ganz alltäglichen Problem entstanden.</p>
+    <h2>Wie die Idee entstanden ist</h2>
+    <p>Als ich vor Weihnachten Geschenke gesucht habe, wollte ich meiner Familie einfach ein paar Wünsche schicken – und umgekehrt wissen, was sich die anderen wünschen. Ohne Konto, ohne App, ohne langes Hin und Her. Eine Seite, auf der das direkt ging, habe ich nicht gefunden. Also habe ich sie selbst gebaut.</p>
+    <p>Daraus ist Wichtelfinder geworden: ein Ort, an dem man sich nicht mehr den Kopf zerbrechen muss, um das passende Geschenk zu finden.</p>
+    <h2>Was du hier machen kannst</h2>
+    <ul>
+      <li><strong><a href="/wichtel-generator/">Lose ziehen</a>:</strong> Wichtelgruppe anlegen, auslosen und jeden per WhatsApp oder E-Mail einladen.</li>
+      <li><strong><a href="/#/wunschliste">Wunschliste teilen</a>:</strong> Wünsche sammeln und als Link verschicken.</li>
+      <li><strong><a href="/#/quiz">Geschenk-Finder</a>:</strong> Sechs Fragen beantworten und passende Ideen bekommen.</li>
+      <li><strong><a href="/wichtelgeschenke/">Ideen stöbern</a>:</strong> ${ALL.length} Geschenkideen nach Budget, Person, Anlass und Interessen.</li>
+    </ul>
+    <h2>So wähle ich die Geschenkideen aus</h2>
+    <p>Jede Idee ist von Hand ausgewählt, nicht automatisch erzeugt. Dabei achte ich auf vier Dinge:</p>
+    <ul>
+      <li><strong>Passt ins Budget:</strong> Die meisten Ideen liegen zwischen 5 und 30 Euro – typische Beträge fürs Wichteln und für kleine Geschenke.</li>
+      <li><strong>Kommt gut an:</strong> Bevorzugt Dinge, über die sich auch Menschen freuen, die man nicht so gut kennt.</li>
+      <li><strong>Gibt es in vielen Varianten:</strong> Die Links führen bewusst zur Amazon-Suche statt zu einem einzelnen Produkt. So kannst du selbst Preise, Bewertungen und Lieferzeiten vergleichen.</li>
+      <li><strong>Keine bezahlten Platzierungen:</strong> Kein Hersteller kann sich hier einkaufen.</li>
+    </ul>
+    <p>Die genannten Preise sind ungefähre Richtwerte – bei Amazon schwanken sie je nach Variante und Zeitpunkt.</p>
+    <h2>Wie sich Wichtelfinder finanziert</h2>
+    <p>Wichtelfinder ist kostenlos, ohne Werbebanner, ohne Anmeldung und ohne Tracking-Cookies. Die Links zu Amazon sind Affiliate-Links: Wenn du darüber etwas kaufst, bekomme ich eine kleine Provision. Für dich ändert sich am Preis nichts. Damit bezahle ich Domain und Weiterentwicklung.</p>
+    <h2>Deine Daten</h2>
+    <p>Wunschlisten, Quiz-Antworten und Wichtelgruppen werden nur in deinem Browser gespeichert und nicht an einen Server übertragen. Details stehen in der <a href="/#/datenschutz">Datenschutzerklärung</a>.</p>
+    <h2>Kontakt</h2>
+    <p>Du hast eine Idee, einen Fehler gefunden oder einen Geschenktipp? Schreib mir gern an <a href="mailto:lukaswichtel@mail.de">lukaswichtel@mail.de</a>. Alle Angaben findest du im <a href="/#/impressum">Impressum</a>.</p>
+  </article>
+  ${ctaBand}
+</div>`,
+  schema: [crumbLd([['Start', '/'], ['Über Wichtelfinder', '/ueber-uns/']]),
+    { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'Über Wichtelfinder', url: SITE + '/ueber-uns/', inLanguage: 'de', dateModified: TODAY,
+      mainEntity: { '@type': 'Organization', name: CONFIG.siteName, url: SITE + '/', logo: SITE + '/favicon-192.png', email: 'lukaswichtel@mail.de', founder: { '@type': 'Person', name: 'Lukas Pfister', jobTitle: 'Bauingenieur' } } }]
+}));
+
 /* ---------- Startseite: SEO-Kopf + statischer Inhalt ---------- */
 const idx = path.join(ROOT, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
@@ -461,7 +548,7 @@ html = html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, seoHead).replace(/<!--STAT
 fs.writeFileSync(idx, html);
 
 /* ---------- sitemap.xml, robots.txt, llms.txt ---------- */
-const urls = ['/', '/wichtel-generator/', '/wichteln/', ...pages.map(p => p.url)];
+const urls = ['/', '/wichtel-generator/', '/wichteln/', ...pages.map(p => p.url), '/ueber-uns/'];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -509,6 +596,7 @@ Wichteln ist ein Geschenkbrauch, bei dem jede Person einer Gruppe per Los genau 
 ## Ratgeber
 - [Wichtel-Generator: Lose online ziehen, per WhatsApp/E-Mail einladen](${SITE}/wichtel-generator/)
 - [Wichteln: Regeln, Ablauf, Varianten & FAQ](${SITE}/wichteln/)
+- [Über Wichtelfinder: wer dahintersteckt, wie Ideen ausgewählt werden](${SITE}/ueber-uns/)
 
 ## Wichtelgeschenke und Geschenkideen (Geburtstag, Muttertag)
 ${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc} Top-Ideen: ${p.top}.`).join('\n')}
@@ -519,7 +607,8 @@ ${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc} Top-Ideen: ${p.top}.`)
 - [Wunschliste](${SITE}/#/wunschliste): Wünsche aus dem Amazon-Katalog sammeln und per Link teilen.
 `);
 
-console.log(`✓ ${pages.length + 2} Seiten, sitemap.xml (${urls.length} URLs), robots.txt, llms.txt – ${PRODUCTS.length} Produkte – Domain: ${SITE}`);
+console.log(`✓ ${pages.length + 3} Seiten, sitemap.xml (${urls.length} URLs), robots.txt, llms.txt – ${PRODUCTS.length} Produkte – Domain: ${SITE}`);
 pages.forEach(p => console.log(`  ${String(p.items.length).padStart(3)}  ${p.url}`));
+if (missingTips.size) console.warn('⚠ Top-Ideen ohne Text in tips.js: ' + [...missingTips].join(', '));
 if (SITE.includes('DEINE-DOMAIN')) console.warn('⚠ In data.js noch siteUrl auf deine echte Domain setzen und erneut "node build.js" ausführen.');
 if (/^DEINE|https?:/i.test(CONFIG.tag)) console.warn('⚠ In data.js noch die Amazon-Tracking-ID (z. B. name-21) eintragen.');

@@ -150,7 +150,7 @@ function home() {
 
 /* ----- Quiz ----- */
 const QUESTIONS = [
-  { id: 'anlass', t: 'Wofür suchst du ein Geschenk?', opts: [['weihnachten', '🎄', 'Weihnachts-Wichteln'], ['buero', '💼', 'Büro-Wichteln'], ['freunde', '🥂', 'Freundeskreis'], ['familie', '🏡', 'Familie'], ['spass', '🤪', 'Spaß-Wichteln'], ['geburtstag', '🎂', 'Geburtstag'], ['muttertag', '💐', 'Muttertag'], ['sonst', '✨', 'Anderer Anlass']] },
+  { id: 'anlass', t: 'Wofür suchst du ein Geschenk?', opts: [['weihnachten', '🎄', 'Weihnachts-Wichteln'], ['buero', '💼', 'Büro-Wichteln'], ['freunde', '🥂', 'Freundeskreis'], ['familie', '🏡', 'Familie'], ['spass', '🤪', 'Spaß-Wichteln'], ['geburtstag', '🎂', 'Geburtstag'], ['muttertag', '💐', 'Muttertag'], ['valentinstag', '💘', 'Valentinstag'], ['sonst', '✨', 'Anderer Anlass']] },
   { id: 'wer', type: 'who', t: 'Wen beschenkst du?', sub: 'Damit wir nach Alter und Geschlecht filtern können.' },
   { id: 'person', t: 'Wie gut kennst du die Person?', opts: [['gut', '💛', 'Sehr gut'], ['etwas', '🙂', 'Ganz gut'], ['kaum', '🤷', 'Kaum']] },
   { id: 'budget', t: 'Wie hoch ist dein Budget?', opts: [[5, '🪙', 'bis 5 €'], [10, '💶', 'bis 10 €'], [15, '💵', 'bis 15 €'], [20, '💰', 'bis 20 €'], [30, '💳', 'bis 30 €'], [50, '🎁', 'bis 50 €'], [999, '💎', 'Darf mehr sein']] },
@@ -229,7 +229,9 @@ function scoreProduct(p, a) {
   const g = a.g || '';
   if (p.pr > a.budget || a.age < p.lo || a.age > p.hi) return null;
   if ((p.g === 'W' && g !== 'w') || (p.g === 'M' && g !== 'm')) return null;
-  if ((a.anlass === 'geburtstag' || a.anlass === 'muttertag') && /weihnacht|advent|schnee|eiskratzer/i.test(p.n + p.d)) return null;
+  const love = typeof LOVE !== 'undefined' && LOVE.has(p.id);
+  if (love && a.anlass !== 'valentinstag') return null;
+  if (['geburtstag', 'muttertag', 'valentinstag'].includes(a.anlass) && /weihnacht|advent|schnee|eiskratzer/i.test(p.n + p.d)) return null;
   let s = 0; const why = [];
   const hits = p.i.filter(i => a.interessen.includes(i));
   s += hits.length * 5; hits.forEach(h => why.push(interestName[h]));
@@ -237,6 +239,7 @@ function scoreProduct(p, a) {
   if (g && p.g.toLowerCase() === g) s += 2; else if (g && p.g) s -= 2.5;
   if (p.u && (a.person === 'kaum' || a.anlass === 'buero')) { s += 3; why.push('Passt immer'); }
   if (a.anlass === 'spass' && p.v.includes('lustig')) s += 3;
+  if (a.anlass === 'valentinstag') { if (love) { s += 6; why.push('Romantisch'); } else if (p.v.includes('edel')) s += 1.5; if (p.i.includes('humor')) s -= 3; if (g && p.g && p.g.toLowerCase() !== g) s -= 6; }
   if (a.anlass === 'muttertag' && p.i.some(i => ['wellness', 'beauty', 'garten', 'kaffee', 'kochen', 'wohnen'].includes(i))) s += 2;
   if ((a.anlass === 'weihnachten' || a.anlass === 'familie') && p.v.includes('gemuetlich')) s += 1;
   if (a.person === 'gut' && !p.u) s += 1;

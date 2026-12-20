@@ -1,0 +1,29 @@
+# Baut die SEO-Seiten zu den Saisonwechseln neu, damit Jahreszahlen und Termine
+# (Valentinstag, Muttertag, „Wichtelgeschenke 2027“ …) automatisch aktuell bleiben.
+name: Saison-Aktualisierung
+on:
+  schedule:
+    - cron: '0 4 1 1 *'    # 1. Januar: neues Jahr in allen Titeln
+    - cron: '0 4 15 2 *'   # nach Valentinstag: Termin fürs nächste Jahr
+    - cron: '0 4 15 5 *'   # nach Muttertag: Termin fürs nächste Jahr
+    - cron: '0 4 1 10 *'   # Oktober: frisch in die Wichtel-Saison
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.js
+      - name: Änderungen veröffentlichen
+        run: |
+          git config user.name "wichtelfinder-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Saison-Aktualisierung $(date +%F)"
+          git push
