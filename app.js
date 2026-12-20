@@ -153,7 +153,7 @@ const QUESTIONS = [
   { id: 'anlass', t: 'Wofür suchst du ein Geschenk?', opts: [['weihnachten', '🎄', 'Weihnachts-Wichteln'], ['buero', '💼', 'Büro-Wichteln'], ['freunde', '🥂', 'Freundeskreis'], ['familie', '🏡', 'Familie'], ['spass', '🤪', 'Spaß-Wichteln'], ['geburtstag', '🎂', 'Geburtstag'], ['muttertag', '💐', 'Muttertag'], ['sonst', '✨', 'Anderer Anlass']] },
   { id: 'wer', type: 'who', t: 'Wen beschenkst du?', sub: 'Damit wir nach Alter und Geschlecht filtern können.' },
   { id: 'person', t: 'Wie gut kennst du die Person?', opts: [['gut', '💛', 'Sehr gut'], ['etwas', '🙂', 'Ganz gut'], ['kaum', '🤷', 'Kaum']] },
-  { id: 'budget', t: 'Wie hoch ist dein Budget?', opts: [[10, '🪙', 'bis 10 €'], [15, '💶', 'bis 15 €'], [20, '💵', 'bis 20 €'], [30, '💰', 'bis 30 €'], [50, '💳', 'bis 50 €'], [999, '💎', 'Darf mehr sein']] },
+  { id: 'budget', t: 'Wie hoch ist dein Budget?', opts: [[5, '🪙', 'bis 5 €'], [10, '💶', 'bis 10 €'], [15, '💵', 'bis 15 €'], [20, '💰', 'bis 20 €'], [30, '💳', 'bis 30 €'], [50, '🎁', 'bis 50 €'], [999, '💎', 'Darf mehr sein']] },
   { id: 'interessen', multi: true, t: 'Wofür begeistert sich die Person?', sub: 'Wähle so viele, wie du magst – oder überspringe die Frage.', opts: INTERESTS },
   { id: 'stil', t: 'Welcher Geschenk-Vibe passt?', opts: [['lustig', '😂', 'Lustig'], ['praktisch', '🧰', 'Praktisch'], ['gemuetlich', '🧣', 'Gemütlich'], ['edel', '✨', 'Besonders']] }
 ];

@@ -181,6 +181,25 @@ add({ ...GIFT, url: '/geschenkideen/muttertag-unter-20-euro/', name: 'Muttertag 
   intro: 'Es muss nicht teuer sein: Diese kleinen Muttertagsgeschenke kosten höchstens rund 20 Euro und zeigen trotzdem, dass du an sie gedacht hast – ideal auch als Geschenk von Kindern.',
   items: MOM.filter(p => p.pr <= 20) });
 
+const SEN_I = ['kaffee', 'kochen', 'naschen', 'wellness', 'garten', 'wohnen', 'lesen', 'kreativ', 'reisen', 'spiele', 'tiere', 'film', 'musik', 'drinks', 'heimwerken', 'outdoor'];
+const senior = no => p => p.lo <= 65 && p.hi >= 75 && !new RegExp(no, 'i').test(p.g) && !p.i.includes('gaming') && p.i.some(i => SEN_I.includes(i));
+const SEN_TOP = { oma: ['erzaehlmal', 'fototasse', 'bilderrahmen', 'kirschkernkissen', 'heizdecke', 'leselupe', 'fussbad', 'teeset'], opa: ['erzaehlmal', 'bilderrahmen', 'multitool', 'reiseschach', 'leselupe', 'thermoskanne', 'kreuzwort', 'heizdecke'] };
+const senRank = (key, ints) => p => (SEN_TOP[key].includes(p.id) ? 20 - SEN_TOP[key].indexOf(p.id) : 0) + p.i.filter(i => ints.includes(i)).length * 2 + (p.v.includes('gemuetlich') ? 1 : 0) + (p.u ? 1 : 0);
+const omaRank = senRank('oma', ['wellness', 'garten', 'kaffee', 'wohnen', 'lesen', 'kreativ', 'naschen', 'kochen']);
+const opaRank = senRank('opa', ['garten', 'heimwerken', 'drinks', 'kaffee', 'lesen', 'outdoor', 'spiele']);
+const fits = rank => p => rank(p) >= 3 && !(p.v.length === 1 && p.v[0] === 'lustig') && !p.i.includes('humor');
+const OMA = YEARLY.filter(p => senior('m')(p) && fits(omaRank)(p)), OPA = YEARLY.filter(p => senior('w')(p) && fits(opaRank)(p));
+add({ ...GIFT, url: '/geschenkideen/oma/', name: '👵 Oma', h1: 'Geschenke für Oma: liebevolle Ideen', subj: 'für Oma', rank: omaRank, noun: ['Geschenk', 'Geschenke'], o: { g: 'w', age: 70 },
+  title: `Geschenke für Oma ${YEAR}: ${OMA.length} liebevolle Ideen | Wichtelfinder`,
+  desc: `Geschenk für Oma gesucht? ${OMA.length} Ideen zum Geburtstag, zu Weihnachten oder einfach so – Wellness, Garten, Genuss und Gemütliches, von ca. ${range(OMA)}.`,
+  intro: 'Oma hat schon alles? Diese Ideen zeigen ihr, dass du an sie denkst – zum Geburtstag, zu Weihnachten, zum Muttertag oder einfach so. Von Wellness und Genuss über Garten bis zu Gemütlichem für zu Hause. Tipp: Eine persönliche Karte oder ein Foto dazu macht jedes Geschenk für Oma noch schöner.',
+  items: OMA });
+add({ ...GIFT, url: '/geschenkideen/opa/', name: '👴 Opa', h1: 'Geschenke für Opa: Ideen, die Freude machen', subj: 'für Opa', rank: opaRank, noun: ['Geschenk', 'Geschenke'], o: { g: 'm', age: 70 },
+  title: `Geschenke für Opa ${YEAR}: ${OPA.length} Ideen für Geburtstag & Weihnachten | Wichtelfinder`,
+  desc: `Geschenk für Opa gesucht? ${OPA.length} Ideen zum Geburtstag, zu Weihnachten oder einfach so – Garten, Werkzeug, Genuss und Spiele, von ca. ${range(OPA)}.`,
+  intro: 'Opa wünscht sich angeblich nichts? Diese Ideen kommen trotzdem gut an – zum Geburtstag, zu Weihnachten, zum Vatertag oder einfach so. Von Garten und Werkzeug über Genuss bis zu Spielen für gemeinsame Nachmittage. Tipp: Gemeinsame Zeit ist für viele Großeltern das schönste Geschenk – ein Spiel oder ein Ausflug verbindet beides.',
+  items: OPA });
+
 /* ---------- Bausteine ---------- */
 const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];
 const GIFT_GROUPS = [['gift', 'Ganzjährig']];

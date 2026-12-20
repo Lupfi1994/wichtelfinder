@@ -35,7 +35,7 @@ const INTERESTS = [
 const VIBES = { lustig: 'Lustig', praktisch: 'Praktisch', gemuetlich: 'Gemütlich', edel: 'Besonders' };
 
 // Preisgrenzen für Filter, Quiz und SEO-Seiten
-const PRICE_STEPS = [10, 15, 20, 30, 50];
+const PRICE_STEPS = [5, 10, 15, 20, 30, 50];
 
 const TINTS = {
   kaffee: '#F3E6D8', kochen: '#FBE3D6', naschen: '#F8E2D5', drinks: '#F4DEE4', musik: '#E4E4F7', technik: '#DFEBF5',
@@ -298,6 +298,25 @@ const PRODUCTS = [
   p('kinderspiel', 'Kinderspiel des Jahres', '🏆 🧒', 'Ausgezeichnete Spiele für kleine Mitspieler.', 25, 'spiele', 'lustig', '4-10', '', 'Kinderspiel des Jahres'),
   p('kuscheltier', 'Kuscheltier', '🧸 💛', 'Weich, knuddelig und immer zum Trösten da.', 15, 'wohnen', 'gemuetlich', '1-8', '', 'Kuscheltier'),
   p('nachtlicht', 'Nachtlicht für Kinder', '🌙 🦄', 'Sanftes Licht gegen Monster unter dem Bett.', 15, 'wohnen', 'gemuetlich', '2-10', '', 'Nachtlicht Kinder'),
+  // Kleine Aufmerksamkeiten bis 5 €
+  p('mitbringspiel', 'Mitbringspiel im Mini-Format', '🎲 🎒', 'Kleines Kartenspiel für die Jackentasche – schnell erklärt, lange gespielt.', 5, 'spiele', 'lustig', '8-99', '', 'Mitbringspiel Kartenspiel klein', true),
+  p('spielkarten', 'Klassische Spielkarten', '🃏 ♠️', 'Für Rommé, Canasta, Skat oder Mau-Mau – ein Klassiker, der nie langweilig wird.', 5, 'spiele', 'gemuetlich', '8-99', '', 'Spielkarten Rommé Canasta'),
+  p('badekugel', 'Duft-Badekugel', '🫧 🌸', 'Sprudelt, duftet und macht aus der Badewanne ein kleines Spa.', 4, 'wellness', 'gemuetlich', '8-99', '', 'Badekugel Geschenk', true),
+  p('notizbuch', 'Notizbuch mit Spruch', '📓 ✍️', 'Handliches A6-Büchlein für Ideen, Listen und Kritzeleien.', 5, 'kreativ', 'praktisch lustig', '12-99', '', 'Notizbuch A6 lustiger Spruch'),
+  p('spruchkuli', 'Kugelschreiber mit Spruch', '🖊️ 😄', 'Schreibt ganz normal – sorgt aber im Meeting für Lacher.', 5, 'humor', 'lustig', '14-99', '', 'Kugelschreiber lustige Sprüche'),
+  p('duftteelichter', 'Duft-Teelichter', '🕯️ ✨', 'Warmes Licht und feiner Duft für gemütliche Abende.', 5, 'wohnen', 'gemuetlich', '14-99', '', 'Duftteelichter', true),
+  p('ausmalkarten', 'Postkarten zum Ausmalen', '🖍️ 💌', 'Entspannend ausmalen und dann an liebe Menschen verschicken.', 5, 'kreativ', 'gemuetlich', '10-99', '', 'Postkarten zum Ausmalen'),
+  p('kraeutersamen', 'Kräuter-Saatgut-Tütchen', '🌱 🌿', 'Basilikum, Schnittlauch & Co. für Fensterbank oder Balkon.', 5, 'garten', 'gemuetlich praktisch', '10-99', '', 'Kräuter Samen Set Geschenk'),
+  p('stickerset', 'Sticker-Set', '⭐ 🦄', 'Bunte Aufkleber für Hefte, Flaschen und Laptops.', 5, 'kreativ', 'lustig', '5-16', '', 'Sticker Set Kinder'),
+  p('schluesselanhaenger', 'Lustiger Schlüsselanhänger', '🔑 😂', 'Kleiner Begleiter, der jeden Tag ein Schmunzeln bringt.', 5, 'humor', 'lustig', '12-99', '', 'Schlüsselanhänger lustig'),
+  p('handystaender', 'Faltbarer Handyständer', '📱 🔧', 'Für Videocalls, Rezepte und Serien – passt in jede Tasche.', 5, 'technik', 'praktisch', '12-99', '', 'Handy Ständer faltbar', true),
+  p('kabelclips', 'Kabelhalter-Clips', '🔌 📎', 'Schluss mit Kabelsalat auf dem Schreibtisch.', 5, 'technik', 'praktisch', '16-99', '', 'Kabelclips selbstklebend'),
+  p('seifenblasen', 'Seifenblasen-Set', '🫧 🌈', 'Riesige Seifenblasen für Garten, Park und Kindergeburtstag.', 4, 'outdoor', 'lustig', '2-10', '', 'Seifenblasen Kinder Set'),
+  p('kakaostiel', 'Trinkschokolade am Stiel', '🍫 ☕', 'In heiße Milch rühren – fertig ist der Kakao-Genuss.', 5, 'naschen', 'gemuetlich', '6-99', '', 'Trinkschokolade am Stiel', true),
+  p('spruchtee', 'Tee mit Spruch', '🍵 💬', 'Kleine Teepackung mit liebevollem oder frechem Spruch.', 5, 'kaffee', 'lustig gemuetlich', '14-99', '', 'Tee Geschenk lustige Sprüche', true),
+  p('pflaster', 'Lustige Pflaster', '🩹 😄', 'Für kleine Wehwehchen – mit Motiv tut es nur halb so weh.', 4, 'humor', 'lustig praktisch', '4-99', '', 'Pflaster lustig'),
+  p('fidget', 'Fidget-Spielzeug', '🌀 ✋', 'Drücken, drehen, ploppen – gegen Langeweile und Nervosität.', 5, 'spiele', 'lustig', '6-16', '', 'Fidget Toy'),
+
   // Kleinkinder (1–5 Jahre)
   p('stapelbecher', 'Stapelbecher', '🥤 🌈', 'Stapeln, sortieren, im Wasser spielen – der Klassiker für die Kleinsten.', 8, 'spiele', 'lustig', '1-3', '', 'Stapelbecher Baby'),
   p('badebuch', 'Badebuch', '🛁 📖', 'Wasserfestes Bilderbuch, das in der Wanne schwimmt.', 8, 'lesen', 'gemuetlich', '1-3', '', 'Badebuch Baby'),
