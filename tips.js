@@ -117,5 +117,7 @@ module.exports = {
   spritzglaeser: ['Für Aperitif-Fans und alle, die gern Gäste haben.', 'Große Ballongläser fassen Eis und Deko. Ein Set mit vier Gläsern ist ideal für Paare und Gastgeber.'],
   zengarten: ['Für gestresste Kollegen und alle, die am Schreibtisch kurz abschalten wollen.', 'Kleine Modelle passen auf jeden Schreibtisch. Mit Rechen und Steinen ist alles dabei.'],
   waermflasche: ['Für Frostbeulen jeden Alters – ein gemütlicher Klassiker.', 'Ein Strickbezug schützt vor zu heißer Haut. Auf geprüftes Material achten.'],
+  grillbesteck: ['Für Grillmeister und alle, die im Sommer am liebsten draußen kochen – der Vatertags-Klassiker.', 'Edelstahl mit langen Griffen schützt vor Hitze. Ein Koffer hält alles zusammen und macht als Geschenk mehr her.'],
+  craftbeer: ['Für Bierliebhaber, die gern Neues probieren – ideal für Papa, Kollegen oder Freunde.', 'Probierpakete mit verschiedenen Stilen (Pils, IPA, Stout) bieten Abwechslung. Nur an Erwachsene verschenken.'],
   schluesselbrett: ['Für alle, die morgens ihre Schlüssel suchen – ideal auch zum Einzug.', 'Modelle mit Ablage halten auch Post und Sonnenbrille. Holz passt zu fast jeder Einrichtung.']
 };

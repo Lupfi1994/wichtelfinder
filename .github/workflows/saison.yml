@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: '0 4 1 1 *'    # 1. Januar: neues Jahr in allen Titeln
     - cron: '0 4 15 2 *'   # nach Valentinstag: Termin fürs nächste Jahr
-    - cron: '0 4 15 5 *'   # nach Muttertag: Termin fürs nächste Jahr
+    - cron: '0 4 5 6 *'    # nach Mutter- und Vatertag: Termine fürs nächste Jahr
     - cron: '0 4 1 10 *'   # Oktober: frisch in die Wichtel-Saison
   workflow_dispatch: {}
 permissions:

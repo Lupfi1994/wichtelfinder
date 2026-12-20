@@ -229,6 +229,22 @@ add({ ...GIFT, url: '/geschenkideen/valentinstag-fuer-ihn/', name: 'Valentinstag
   intro: 'Männer zum Valentinstag beschenken? Diese Ideen kommen an: Genuss, gemeinsame Erlebnisse wie Spieleabend oder Date-Ideen und persönliche Geschenke, die zeigen, dass du ihn kennst. ' + VAL_TIP,
   items: VAL_M });
 
+/* ---------- Vatertag (Christi Himmelfahrt = Ostersonntag + 39 Tage) ---------- */
+const easter = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+  h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31);
+  return new Date(y, mo - 1, ((h + l - 7 * m + 114) % 31) + 1); };
+const fday = (() => { const n = new Date(TODAY); for (const y of [n.getFullYear(), n.getFullYear() + 1]) { const d = easter(y); d.setDate(d.getDate() + 39); if (d >= n) return d; } })();
+const FDAY = fday.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const DAD_I = ['drinks', 'heimwerken', 'outdoor', 'kochen', 'technik', 'sport', 'kaffee', 'spiele', 'lesen', 'musik', 'garten', 'film'];
+const DAD_TOP = ['grillbesteck', 'craftbeer', 'erzaehlmal', 'multitool', 'whiskysteine'];
+const dadRank = p => (DAD_TOP.includes(p.id) ? 40 - DAD_TOP.indexOf(p.id) : 0) + (/m/i.test(p.g) ? 2 : 0) + p.i.filter(i => ['drinks', 'heimwerken', 'outdoor', 'kochen'].includes(i)).length * 2 + (p.u ? 1 : 0);
+const DAD = YEARLY.filter(p => p.lo <= 55 && p.hi >= 60 && !/w/i.test(p.g) && !p.i.includes('beauty') && (/m/i.test(p.g) || p.i.some(i => DAD_I.includes(i))) && dadRank(p) >= 2);
+add({ ...GIFT, url: '/geschenkideen/vatertag/', name: '👨 Vatertag', h1: 'Geschenke zum Vatertag', subj: 'für Papa', rank: dadRank, noun: ['Vatertagsgeschenk', 'Vatertagsgeschenke'], o: { g: 'm', age: 50 },
+  title: `Vatertagsgeschenke ${fday.getFullYear()}: ${DAD.length} Ideen für Papa | Wichtelfinder`,
+  desc: `Vatertag ist am ${FDAY}. ${DAD.length} Geschenkideen für Papa: Grillen, Bier & Whisky, Werkzeug und Outdoor – von ca. ${range(DAD)}.`,
+  intro: `Vatertag ist am ${FDAY} (Christi Himmelfahrt). Diese Ideen kommen bei Papa an: vom Grillzubehör über Craft-Beer und Whisky bis zu Werkzeug, Outdoor-Ausrüstung und Erinnerungen zum Ausfüllen. Tipp: Rechtzeitig bestellen – über das lange Wochenende dauert der Versand oft länger.`,
+  items: DAD });
+
 /* ---------- Bausteine ---------- */
 const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];
 const GIFT_GROUPS = [['gift', 'Ganzjährig']];

@@ -7,16 +7,25 @@
   const left = d => Math.round((d - now) / 864e5);
   const until = d => { const n = left(d); return n === 0 ? ' – heute!' : n === 1 ? ' – morgen!' : ` – noch ${n} Tage`; };
 
+  // Wichteln nur bis 17.12. bewerben (danach reicht die Lieferzeit oft nicht mehr), 18.–26.12. kein Hinweis
   let s;
   const vday = new Date(now.getMonth() === 11 ? y + 1 : y, 1, 14);
-  const mday = mothersDay(y);
-  const xmas = new Date(y, 11, 24);
-  if (now.getMonth() >= 10 && now <= xmas) {
-    s = { e: '🎄', t: `Wichteln zu Weihnachten${until(xmas)}`, l: 'Lose online ziehen', u: '/#/gruppe' };
+  const fathersDay = yr => { const a = yr % 19, b = Math.floor(yr / 100), c = yr % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return new Date(yr, Math.floor(n / 31) - 1, (n % 31) + 1 + 39); };
+  const xmasEnd = new Date(y, 11, 17);
+  const may = [
+    { d: mothersDay(y), e: '💐', n: 'Muttertag', l: 'Geschenke für Mama', u: '/geschenkideen/muttertag/' },
+    { d: fathersDay(y), e: '👨', n: 'Vatertag', l: 'Geschenke für Papa', u: '/geschenkideen/vatertag/' }
+  ].sort((a, b) => a.d - b.d).find(x => now <= x.d);
+  if (now.getMonth() >= 10 && now <= xmasEnd) {
+    s = { e: '🎄', t: `Wichteln zu Weihnachten${until(new Date(y, 11, 24))}`, l: 'Lose online ziehen', u: '/#/gruppe' };
+  } else if (now.getMonth() === 11 && now.getDate() <= 26) {
+    return;
   } else if (now.getMonth() === 11 || now <= vday) {
     s = { e: '💘', t: `Valentinstag am ${fmt(vday)}${until(vday)}`, l: 'Geschenkideen', u: '/geschenkideen/valentinstag/' };
-  } else if (now <= mday) {
-    s = { e: '💐', t: `Muttertag am ${fmt(mday)}${until(mday)}`, l: 'Geschenke für Mama', u: '/geschenkideen/muttertag/' };
+  } else if (may) {
+    s = { e: may.e, t: `${may.n} am ${fmt(may.d)}${until(may.d)}`, l: may.l, u: may.u };
   } else {
     s = { e: '🎂', t: 'Geburtstag steht an?', l: 'Geschenkideen', u: '/geschenkideen/geburtstag/' };
   }
