@@ -211,9 +211,10 @@ function quizView() {
       b.classList.toggle('on');
       $('[data-next]').textContent = arr.length ? 'Weiter →' : 'Überspringen →';
     } else {
-      quiz.a[q.id] = v;
+      if (quiz.busy) return;
+      quiz.a[q.id] = v; quiz.busy = true;
       $$('[data-v]').forEach(o => o.classList.toggle('on', o === b));
-      setTimeout(nextStep, 220);
+      setTimeout(() => { quiz.busy = false; nextStep(); }, 220);
     }
   });
   $('[data-next]')?.addEventListener('click', nextStep);
@@ -221,7 +222,7 @@ function quizView() {
 }
 function nextStep() {
   if (quiz.step < QUESTIONS.length - 1) { quiz.step++; quizView(); }
-  else { sessionStorage.setItem('ww_quiz', JSON.stringify(quiz.a)); location.hash = '#/ergebnis'; }
+  else { sessionStorage.setItem('ww_quiz', JSON.stringify(quiz.a)); history.replaceState(null, '', '#/quiz/zurueck'); location.hash = '#/ergebnis'; }
 }
 
 function scoreProduct(p, a) {
@@ -248,6 +249,7 @@ function results() {
   try { a = JSON.parse(sessionStorage.getItem('ww_quiz')); } catch {}
   if (!a || a.age == null) { location.hash = '#/quiz'; return; }
   const scored = PRODUCTS.map(p => scoreProduct(p, a)).filter(Boolean).sort((x, y) => y.s - x.s);
+  const extra = scored.length < 8 && a.budget < 999 ? PRODUCTS.map(p => p.pr > a.budget && scoreProduct(p, { ...a, budget: 999 })).filter(Boolean).sort((x, y) => x.p.pr - y.p.pr).slice(0, 8) : [];
   const max = Math.max(...scored.slice(0, 12).map(x => x.s), 1);
   const q = id => QUESTIONS.find(x => x.id === id).opts.find(o => o[0] === a[id]);
   const gen = a.g != null && [a.g, ...genderLabel(a.g, a.age)];
@@ -265,7 +267,8 @@ function results() {
       <div class="hero-cta center"><a href="#/quiz" class="btn btn-ghost btn-sm">↺ Quiz neu starten</a><a href="#/ideen" class="btn btn-ghost btn-sm">Alle Ideen durchstöbern</a></div>
     </div>
     ${scored.length ? `<div class="grid" id="res"></div><div class="more-wrap"><button class="btn btn-ghost" id="more">Weitere Ideen anzeigen</button></div>`
-      : `<div class="empty"><div class="big">🔍</div>Für diese Kombination haben wir leider nichts gefunden. Versuch es mit einem höheren Budget.</div>`}
+      : extra.length ? '' : `<div class="empty"><div class="big">🔍</div>Für diese Kombination haben wir leider nichts gefunden. Versuch es mit einem höheren Budget.</div>`}
+    ${extra.length ? `<div class="section-head" style="margin-top:40px"><div><h2>Etwas über dem Budget</h2><p>Falls du ein paar Euro drauflegen magst – diese Ideen passen auch.</p></div></div><div class="grid">${extra.map((x, i) => card(x.p, { g: a.g || '', age: a.age, i })).join('')}</div>` : ''}
     <div class="panel" style="margin-top:40px;text-align:center">
       <h2>Nicht das Richtige dabei?</h2>
       <p class="hint" style="margin-bottom:16px">Durchsuche direkt den Amazon-Katalog mit passenden Stichworten.</p>
@@ -434,13 +437,13 @@ function wunschliste() {
   $('#wl-name').onchange = e => { const val = WL.get(); val.name = e.target.value.trim(); WL.set(val); toast('Name gespeichert'); };
 
   if (v.items.length) {
-    const url = shareUrl();
     $('#copy').onclick = async () => {
+      const url = shareUrl();
       try { await navigator.clipboard.writeText(url); toast('Link kopiert – jetzt an deinen Wichtel senden!'); }
       catch { prompt('Link kopieren:', url); }
     };
-    $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(`🎁 Meine Wunschliste fürs Wichteln: ${url}`);
-    $('#preview').href = url.slice(url.indexOf('#'));
+    const links = () => { const url = shareUrl(); $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(`🎁 Meine Wunschliste fürs Wichteln: ${url}`); $('#preview').href = url.slice(url.indexOf('#')); };
+    links(); $('#wl-list').addEventListener('change', links); $('#wl-name').addEventListener('change', links);
   }
 }
 
@@ -498,9 +501,12 @@ const GR = {
 function drawNames(n, pairs) {
   const ban = new Set(pairs.flatMap(([a, b]) => [a + '>' + b, b + '>' + a]));
   const ok = (g, r) => g !== r && !ban.has(g + '>' + r);
+  for (let x = 0; x < n; x++) if (![...Array(n).keys()].some(r => ok(x, r)) || ![...Array(n).keys()].some(g => ok(g, x))) return null;
   const res = Array(n), used = Array(n).fill(false), order = shuffle([...Array(n).keys()]);
+  let steps = 0;
   const bt = k => {
     if (k === n) return true;
+    if (++steps > 200000) return false;
     const g = order[k];
     for (const r of shuffle([...Array(n).keys()])) {
       if (used[r] || !ok(g, r)) continue;
@@ -514,9 +520,11 @@ function drawNames(n, pairs) {
 }
 
 let draft = null;
+const saveDraft = () => { try { draft ? sessionStorage.setItem('ww_draft', JSON.stringify(draft)) : sessionStorage.removeItem('ww_draft'); } catch {} };
 function gruppe(id) {
   if (id) return gruppeDetail(id);
-  if (!draft) draft = { name: '', date: '', budget: '', msg: '', people: [{ name: '', email: '' }, { name: '', email: '' }, { name: '', email: '' }], pairs: [] };
+  if (!draft) try { draft = JSON.parse(sessionStorage.getItem('ww_draft')); } catch {}
+  if (!draft || !Array.isArray(draft.people)) draft = { name: '', date: '', budget: '', msg: '', people: [{ name: '', email: '' }, { name: '', email: '' }, { name: '', email: '' }], pairs: [] };
   const groups = GR.all();
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><span class="eyebrow"><span class="dot"></span>Wichtel-Generator</span>
@@ -563,18 +571,18 @@ function gruppe(id) {
   const valid = () => names().filter(Boolean);
   const drawPeople = () => {
     $('#people').innerHTML = draft.people.map((p, i) => `<div class="person-row">
-      <span class="avatar">${esc((p.name.trim()[0] || (i + 1)).toString().toUpperCase())}</span>
+      <span class="avatar">${esc(([...p.name.trim()][0] || (i + 1)).toString().toUpperCase())}</span>
       <input class="field" data-pn="${i}" placeholder="Name" maxlength="30" value="${esc(p.name)}">
       <input class="field" data-pe="${i}" type="email" placeholder="E-Mail (optional)" value="${esc(p.email)}">
       <button class="icon-btn" data-pd="${i}" aria-label="Entfernen" ${draft.people.length <= 3 ? 'disabled' : ''}>${ICON.trash}</button>
     </div>`).join('');
     $$('[data-pn]').forEach(inp => inp.oninput = () => {
       draft.people[inp.dataset.pn].name = inp.value;
-      inp.previousElementSibling.textContent = (inp.value.trim()[0] || (+inp.dataset.pn + 1)).toString().toUpperCase();
+      inp.previousElementSibling.textContent = ([...inp.value.trim()][0] || (+inp.dataset.pn + 1)).toString().toUpperCase();
       drawSelects(); drawHint();
     });
     $$('[data-pn]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') { const n = $(`[data-pn="${+inp.dataset.pn + 1}"]`); n ? n.focus() : $('#add-person').click(); } });
-    $$('[data-pe]').forEach(inp => inp.oninput = () => { draft.people[inp.dataset.pe].email = inp.value.trim(); });
+    $$('[data-pe]').forEach(inp => inp.oninput = () => { draft.people[inp.dataset.pe].email = inp.value.trim(); saveDraft(); });
     $$('[data-pd]').forEach(b => b.onclick = () => {
       const i = +b.dataset.pd; draft.people.splice(i, 1);
       draft.pairs = draft.pairs.filter(pr => !pr.includes(i)).map(pr => pr.map(x => x > i ? x - 1 : x));
@@ -594,21 +602,22 @@ function gruppe(id) {
   };
   const drawPairs = () => {
     $('#pairs').innerHTML = draft.pairs.map(([a, b], k) => `<span class="pair">${esc(draft.people[a]?.name)} ⇄ ${esc(draft.people[b]?.name)}<button data-pr="${k}" aria-label="Entfernen">×</button></span>`).join('');
-    $$('[data-pr]').forEach(b => b.onclick = () => { draft.pairs.splice(+b.dataset.pr, 1); drawPairs(); });
+    $$('[data-pr]').forEach(b => b.onclick = () => { draft.pairs.splice(+b.dataset.pr, 1); drawPairs(); saveDraft(); });
   };
   const drawHint = () => {
+    saveDraft();
     const n = valid().length;
     $('#draw-hint').textContent = n < 3 ? `Noch ${3 - n} ${3 - n === 1 ? 'Name' : 'Namen'} eintragen.` : `${n} Personen – jede bekommt ein geheimes Los.`;
     $('#draw').disabled = n < 3;
   };
-  const bind = (sel, key) => $(sel).oninput = e => { draft[key] = e.target.value; };
+  const bind = (sel, key) => $(sel).oninput = e => { draft[key] = e.target.value; saveDraft(); };
   bind('#g-name', 'name'); bind('#g-date', 'date'); bind('#g-budget', 'budget'); bind('#g-msg', 'msg');
   $('#add-person').onclick = () => { draft.people.push({ name: '', email: '' }); drawPeople(); $(`[data-pn="${draft.people.length - 1}"]`).focus(); };
   $('#add-pair').onclick = () => {
     const a = +$('#pa').value, b = +$('#pb').value;
     if (isNaN(a) || isNaN(b) || a === b) return toast('Bitte zwei verschiedene Personen wählen');
     if (draft.pairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return toast('Dieses Paar gibt es schon');
-    draft.pairs.push([a, b]); drawPairs();
+    draft.pairs.push([a, b]); drawPairs(); saveDraft();
   };
   $('#draw').onclick = () => {
     const list = valid();
@@ -619,8 +628,8 @@ function gruppe(id) {
     const pairs = draft.pairs.filter(([a, b]) => a in map && b in map).map(([a, b]) => [map[a], map[b]]);
     const res = drawNames(people.length, pairs);
     if (!res) return toast('Mit diesen Ausschlüssen ist keine Auslosung möglich');
-    const g = { id: Date.now().toString(36), name: draft.name.trim() || 'Wichteln ' + new Date().getFullYear(), date: draft.date, budget: draft.budget ? +draft.budget : '', msg: draft.msg.trim(), people, pairs, draw: res, sent: {}, created: Date.now() };
-    GR.put(g); draft = null;
+    const g = { id: Date.now().toString(36), name: draft.name.trim() || 'Wichteln ' + new Date().getFullYear(), date: draft.date, budget: (b => b >= 1 && b <= 9999 ? Math.round(b) : '')(parseFloat(String(draft.budget).replace(',', '.'))), msg: draft.msg.trim(), people, pairs, draw: res, sent: {}, created: Date.now() };
+    GR.put(g); draft = null; saveDraft();
     location.hash = '#/gruppe/' + g.id;
     setTimeout(() => toast('🎉 Lose gezogen!'), 200);
   };
@@ -657,11 +666,11 @@ function gruppeDetail(id) {
         <p class="hint">Jede Person bekommt ihren eigenen geheimen Link. Öffne die Links nicht selbst – sonst ist die Überraschung weg.</p>
         <div class="progress" style="margin:4px 0 18px"><div style="width:${sentCount / g.people.length * 100}%"></div></div>
         <div class="invite-list">${g.people.map((p, i) => `<div class="invite ${g.sent[i] ? 'sent' : ''}">
-          <span class="avatar">${esc(p.name[0].toUpperCase())}</span>
+          <span class="avatar">${esc([...p.name][0].toUpperCase())}</span>
           <div class="invite-name"><b>${esc(p.name)}</b><small>${g.sent[i] ? '✓ verschickt' : esc(p.email || 'noch nicht verschickt')}</small></div>
           <div class="invite-actions">
             <a class="btn btn-wa btn-sm" data-send="${i}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(inviteText(g, i))}">WhatsApp</a>
-            <a class="btn btn-ghost btn-sm" data-send="${i}" href="mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent('Wichteln: ' + g.name + ' 🎁')}&body=${encodeURIComponent(inviteText(g, i))}">E-Mail</a>
+            <a class="btn btn-ghost btn-sm" data-send="${i}" href="mailto:${encodeURIComponent(p.email).replace('%40', '@')}?subject=${encodeURIComponent('Wichteln: ' + g.name + ' 🎁')}&body=${encodeURIComponent(inviteText(g, i))}">E-Mail</a>
             <button class="btn btn-ghost btn-sm" data-copy="${i}">Link kopieren</button>
           </div>
         </div>`).join('')}</div>
@@ -760,7 +769,10 @@ function legal(kind) {
 }
 
 /* ===== Router ===== */
-const routes = { '': home, quiz: () => { quiz = newQuiz(); quizView(); }, ergebnis: results, ideen, wunschliste, liste: sharedList, gruppe, los, impressum: () => legal('impressum'), datenschutz: () => legal('datenschutz') };
+const routes = { '': home, quiz: arg => {
+    let a; try { a = arg === 'zurueck' && JSON.parse(sessionStorage.getItem('ww_quiz')); } catch {}
+    quiz = a ? { step: QUESTIONS.length - 1, a } : newQuiz(); quizView();
+  }, ergebnis: results, ideen, wunschliste, liste: sharedList, gruppe, los, impressum: () => legal('impressum'), datenschutz: () => legal('datenschutz') };
 function router() {
   const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
   (routes[r] || home)(arg);

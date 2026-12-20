@@ -298,6 +298,23 @@ const PRODUCTS = [
   p('kinderspiel', 'Kinderspiel des Jahres', '🏆 🧒', 'Ausgezeichnete Spiele für kleine Mitspieler.', 25, 'spiele', 'lustig', '4-10', '', 'Kinderspiel des Jahres'),
   p('kuscheltier', 'Kuscheltier', '🧸 💛', 'Weich, knuddelig und immer zum Trösten da.', 15, 'wohnen', 'gemuetlich', '1-8', '', 'Kuscheltier'),
   p('nachtlicht', 'Nachtlicht für Kinder', '🌙 🦄', 'Sanftes Licht gegen Monster unter dem Bett.', 15, 'wohnen', 'gemuetlich', '2-10', '', 'Nachtlicht Kinder'),
+  // Kleinkinder (1–5 Jahre)
+  p('stapelbecher', 'Stapelbecher', '🥤 🌈', 'Stapeln, sortieren, im Wasser spielen – der Klassiker für die Kleinsten.', 8, 'spiele', 'lustig', '1-3', '', 'Stapelbecher Baby'),
+  p('badebuch', 'Badebuch', '🛁 📖', 'Wasserfestes Bilderbuch, das in der Wanne schwimmt.', 8, 'lesen', 'gemuetlich', '1-3', '', 'Badebuch Baby'),
+  p('fuehlbuch', 'Fühlbuch', '📖 🐑', 'Weiche, raue und knisternde Seiten zum Entdecken.', 10, 'lesen', 'gemuetlich', '1-3', '', 'Fühlbuch Baby'),
+  p('badespielzeug', 'Badespielzeug-Set', '🐳 🫧', 'Spritzen, schöpfen, schwimmen lassen – Badezeit wird Spielzeit.', 12, 'spiele', 'lustig', '1-4', '', 'Badespielzeug Kleinkind'),
+  p('steckwuerfel', 'Steckwürfel aus Holz', '🧊 🔷', 'Formen sortieren und Feinmotorik üben.', 15, 'spiele', 'praktisch', '1-3', '', 'Steckwürfel Holz'),
+  p('holzpuzzle', 'Holzpuzzle mit Knöpfen', '🧩 🐘', 'Große Teile mit Griffen – ideal für kleine Hände.', 10, 'spiele', 'praktisch', '1-4', '', 'Holzpuzzle Kleinkind Knopf'),
+  p('wimmelbuch', 'Wimmelbuch', '📚 🔍', 'Auf jeder Seite gibt es Neues zu entdecken und zu erzählen.', 12, 'lesen', 'gemuetlich', '2-6', '', 'Wimmelbuch'),
+  p('rutschauto', 'Rutschauto', '🚗 🧒', 'Die ersten Runden durch die Wohnung – mit Lenkrad und Hupe.', 35, 'sport', 'lustig', '1-3', '', 'Rutschauto'),
+  p('musikspielzeug', 'Musikinstrumente-Set für Kinder', '🥁 🎶', 'Trommel, Rassel und Xylophon für kleine Musiker.', 20, 'musik', 'lustig', '1-5', '', 'Musikinstrumente Set Kleinkind'),
+  p('knete', 'Knete-Set', '🟣 🖐️', 'Bunte Knete mit Förmchen – Kneten, formen, staunen.', 10, 'kreativ', 'lustig', '2-6', '', 'Knete Set Kinder'),
+  p('fingerfarben', 'Fingerfarben', '🖐️ 🎨', 'Ungiftige Farben zum Matschen und Malen.', 10, 'kreativ', 'lustig', '2-6', '', 'Fingerfarben Kinder'),
+  p('wachsmaler', 'Dicke Wachsmalstifte', '🖍️ 🌈', 'Bruchfest und griffig – die ersten Kunstwerke.', 7, 'kreativ', 'praktisch', '1-5', '', 'Wachsmalstifte Kleinkind dick'),
+  p('kinderrucksack', 'Kinderrucksack mit Tiermotiv', '🎒 🐻', 'Für Kita, Ausflug und Kuscheltier-Transport.', 15, 'outdoor', 'praktisch', '2-6', '', 'Kinderrucksack Kindergarten'),
+  p('laufrad', 'Laufrad', '🚲 🧒', 'Gleichgewicht lernen – der Weg zum ersten Fahrrad.', 45, 'sport outdoor', 'lustig', '2-5', '', 'Laufrad Kinder'),
+  p('sandspielzeug', 'Sandspielzeug-Set', '🪣 🏖️', 'Eimer, Schaufel und Förmchen für Sandkasten und Strand.', 10, 'outdoor', 'lustig', '1-6', '', 'Sandspielzeug Set'),
+  p('kindergeschirr', 'Kindergeschirr-Set', '🍽️ 🦊', 'Teller, Becher und Löffel mit fröhlichem Motiv.', 15, 'kochen', 'praktisch', '1-5', '', 'Kindergeschirr Set'),
 
   // Heimwerken & Auto
   p('werkzeugset', 'Kompaktes Werkzeugset', '🧰 🔧', 'Die Grundausstattung für die erste eigene Wohnung.', 30, 'heimwerken', 'praktisch', '18-99', '', 'Werkzeugset Haushalt klein'),
