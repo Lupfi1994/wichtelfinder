@@ -167,7 +167,7 @@ const PRODUCTS = [
   p('knobelbox', 'Knobelbox mit Geheimfach', '📦 🧠', 'Erst rätseln, dann öffnen – perfekt, um Geld zu verschenken.', 15, 'spiele', 'edel', '10-99', '', 'Knobelbox Geheimfach', true),
   p('reiseschach', 'Magnetisches Reiseschach', '♟️ 🧲', 'Klappbrett für Zug, Café und Urlaub.', 15, 'spiele reisen', 'praktisch', '8-99', '', 'Reiseschach magnetisch'),
   p('shutthebox', 'Würfelspiel „Shut the Box“', '🎲 🔢', 'Klassiker aus Holz – schnell gelernt, lange gespielt.', 15, 'spiele', 'gemuetlich', '6-99', '', 'Shut the Box Würfelspiel', true),
-  p('quizspiel', 'Quizspiel für Erwachsene', '❓ 🧠', 'Wer weiß mehr? Hunderte Fragen für Spieleabende.', 20, 'spiele', 'lustig', '12-99', '', 'Quizspiel Erwachsene', true),
+  p('quizspiel', 'Quizspiel für Erwachsene', '❓ 🧠', 'Wer weiß mehr? Hunderte Fragen für Spieleabende.', 20, 'spiele', 'lustig', '16-99', '', 'Quizspiel Erwachsene', true),
   p('zauberwuerfel', 'Speedcube (Zauberwürfel)', '🧊 🌈', 'Leichtgängig und schnell – der Klassiker für Tüftler.', 12, 'spiele', 'lustig', '8-60', '', 'Speedcube Zauberwürfel'),
   p('spieldesjahres', 'Spiel des Jahres', '🏆 🎲', 'Ausgezeichnete Familienspiele – eine sichere Wahl.', 25, 'spiele', 'lustig', '8-99', '', 'Spiel des Jahres', true),
   p('tischkicker', 'Mini-Tischkicker', '⚽ 🥅', 'Kicker-Duelle auf dem Schreibtisch.', 25, 'spiele sport', 'lustig', '6-99', '', 'Mini Tischkicker'),
@@ -187,7 +187,7 @@ const PRODUCTS = [
   p('rubbelbuecher', 'Rubbelposter „100 Bücher“', '📚 ✅', 'Die Klassiker-Bucket-List zum Freirubbeln.', 18, 'lesen wohnen', 'lustig', '14-99', '', 'Rubbelposter 100 Bücher'),
   p('leselupe', 'Leselupe mit Licht', '🔍 💡', 'Kleine Schrift wieder mühelos lesen.', 15, 'lesen', 'praktisch', '55-99', '', 'Leselupe mit Licht'),
   p('erzaehlmal', 'Erinnerungsbuch „Erzähl mal“', '📖 💛', 'Fragen zum Ausfüllen – ein Schatz für die ganze Familie.', 15, 'lesen kreativ', 'gemuetlich', '55-99', '', 'Erzähl mal Buch {Oma|Opa}'),
-  p('unnuetzeswissen', 'Buch „Unnützes Wissen“', '📕 🤓', 'Kuriose Fakten für die nächste Kaffeepause.', 12, 'lesen humor', 'lustig', '12-99', '', 'Unnützes Wissen Buch', true),
+  p('unnuetzeswissen', 'Buch „Unnützes Wissen“', '📕 🤓', 'Kuriose Fakten zum Staunen und Weitererzählen.', 12, 'lesen humor', 'lustig', '12-99', '', 'Unnützes Wissen Buch', true),
 
   // Filme & Serien
   p('popcorn', 'Popcornmaschine', '🍿 🎬', 'Kinoabend zu Hause – frisch und ohne Öl.', 35, 'film kochen', 'lustig gemuetlich', '6-99', '', 'Popcornmaschine Heißluft'),
@@ -216,7 +216,7 @@ const PRODUCTS = [
   p('faszienrolle', 'Faszienrolle', '💪 🌀', 'Lockert verspannte Muskeln nach dem Training.', 20, 'sport', 'praktisch', '14-99', '', 'Faszienrolle Set'),
   p('trinkflasche', 'Trinkflasche mit Zeitmarkierung', '💧 ⏱️', 'Motiviert zum Trinken – mit Uhrzeiten auf der Flasche.', 18, 'sport', 'praktisch', '10-99', '', 'Trinkflasche Zeitmarkierung', true),
   p('springseil', 'Springseil mit Zähler', '🤸 🔢', 'Zählt Sprünge und Kalorien – Fitness für überall.', 12, 'sport', 'lustig praktisch', '8-60', '', 'Springseil mit Zähler'),
-  p('bueroBasketball', 'Mini-Basketball fürs Büro', '🏀 🗑️', 'Korb an die Tür, Papierkugeln bereit – Pausenspaß!', 12, 'sport humor', 'lustig', '6-99', '', 'Mini Basketballkorb Büro', true),
+  p('bueroBasketball', 'Mini-Basketballkorb für die Tür', '🏀 🗑️', 'Korb an die Tür hängen und los – Wurfspaß fürs Kinderzimmer und die Büro-Pause.', 12, 'sport humor', 'lustig', '6-99', '', 'Mini Basketballkorb Büro', true),
   p('fitnessbaender', 'Fitnessbänder-Set', '💪 🎀', 'Training für zu Hause und unterwegs – in fünf Stärken.', 15, 'sport', 'praktisch', '14-99', '', 'Fitnessbänder Set'),
   p('massagepistole', 'Massagepistole', '💆 ⚡', 'Tiefenmassage für Sportler und verspannte Schultern.', 50, 'sport wellness', 'edel', '18-99', '', 'Massagepistole'),
   p('laufguertel', 'Laufgürtel fürs Handy', '🏃 📱', 'Handy und Schlüssel sicher verstaut beim Joggen.', 12, 'sport', 'praktisch', '14-99', '', 'Laufgürtel Handy'),
@@ -265,7 +265,7 @@ const PRODUCTS = [
   p('leckerlibeutel', 'Leckerli-Beutel für Gassi', '🐶 👝', 'Leckerlis, Kotbeutel und Schlüssel immer dabei.', 12, 'tiere outdoor', 'praktisch', '12-99', '', 'Leckerlibeutel Hund'),
 
   // Kreativ & DIY
-  p('malennachzahlen', 'Malen nach Zahlen für Erwachsene', '🎨 🖌️', 'Wunderschöne Bilder – ganz ohne Talent.', 20, 'kreativ', 'gemuetlich', '12-99', '', 'Malen nach Zahlen Erwachsene'),
+  p('malennachzahlen', 'Malen nach Zahlen für Erwachsene', '🎨 🖌️', 'Wunderschöne Bilder – ganz ohne Talent.', 20, 'kreativ', 'gemuetlich', '14-99', '', 'Malen nach Zahlen Erwachsene'),
   p('kalligrafie', 'Handlettering-Starterset', '🖋️ ✨', 'Schöne Schrift lernen – mit Stiften und Übungsheft.', 20, 'kreativ', 'edel', '12-99', '', 'Handlettering Set Anfänger'),
   p('haekelset', 'Häkelset Amigurumi', '🧶 🐰', 'Süße Häkeltiere selbst machen – mit Anleitung.', 20, 'kreativ', 'gemuetlich', '12-99', '', 'Häkelset Anfänger Amigurumi'),
   p('sofortbild', 'Sofortbildkamera', '📸 ✨', 'Erinnerungen zum Anfassen – sofort ausgedruckt.', 70, 'kreativ technik', 'lustig edel', '10-70', '', 'Sofortbildkamera'),
@@ -392,7 +392,7 @@ const PRODUCTS = [
   p('schluesselbrett', 'Schlüsselbrett', '🔑 🏠', 'Nie wieder Schlüssel suchen – stilvoll im Flur.', 15, 'wohnen', 'praktisch', '18-99', '', 'Schlüsselbrett', true),
   p('fototasse', 'Personalisierte Fototasse', '☕ 📸', 'Mit eigenem Foto und Namen – ganz persönlich.', 15, 'wohnen kaffee', 'gemuetlich', '10-99', '', 'personalisierte Tasse mit Foto', true),
   p('fotodecke', 'Fotodecke mit eigenem Bild', '🛋️ 📸', 'Kuscheldecke mit Lieblingsfoto – ein echtes Unikat.', 35, 'wohnen', 'gemuetlich', '10-99', '', 'Fotodecke personalisiert'),
-  p('weihnachtstasse', 'Weihnachtstasse', '☕ 🎄', 'Für Glühwein, Kakao und Adventsstimmung.', 10, 'wohnen kaffee', 'gemuetlich', '6-99', '', 'Weihnachtstasse', true),
+  p('weihnachtstasse', 'Weihnachtstasse', '☕ 🎄', 'Für Kakao, Tee oder Glühwein – Adventsstimmung in jeder Tasse.', 10, 'wohnen kaffee', 'gemuetlich', '6-99', '', 'Weihnachtstasse', true),
   p('fotolichterkette', 'Fotolichterkette mit Klammern', '📸 💡', 'Lieblingsfotos aufhängen und beleuchten.', 12, 'wohnen kreativ', 'gemuetlich', '12-40', '', 'Fotolichterkette Klammern', true),
   p('newtonpendel', 'Kugelstoßpendel', '🎱 ⚖️', 'Klick, klack – der Schreibtisch-Klassiker zum Entspannen.', 15, 'wohnen humor', 'lustig edel', '12-99', '', 'Newton Pendel', true),
 
@@ -401,9 +401,9 @@ const PRODUCTS = [
   p('weihnachtsmuetze', 'Weihnachtsmütze mit Licht', '🎅 💡', 'Leuchtet und blinkt – für die Weihnachtsfeier.', 10, 'humor', 'lustig', '6-99', '', 'Weihnachtsmütze LED', true),
   p('klopapier', 'Klopapier mit Witzen', '🧻 😂', 'Lesestoff für die stillen Minuten.', 10, 'humor', 'lustig', '14-99', '', 'Toilettenpapier lustig bedruckt', true),
   p('pupskissen', 'Pupskissen', '💨 😂', 'Der Klassiker unter den Scherzartikeln.', 6, 'humor', 'lustig', '6-99', '', 'Pupskissen'),
-  p('stressball', 'Lustiger Stressball', '😤 🔴', 'Quetschen statt ärgern – fürs Büro.', 8, 'humor', 'lustig', '8-99', '', 'Stressball lustig', true),
+  p('stressball', 'Lustiger Stressball', '😤 🔴', 'Quetschen statt ärgern – hilft bei Prüfungsstress, Hausaufgaben und im Büro.', 8, 'humor', 'lustig', '8-99', '', 'Stressball lustig', true),
   p('ueberlebenspaket', 'Überlebenspaket fürs Büro', '🆘 😂', 'Kleine Notfallhelfer für stressige Arbeitstage.', 12, 'humor', 'lustig', '18-99', '', 'Überlebenspaket lustig Geschenk', true),
-  p('spruchsocken', 'Socken mit Spruch', '🧦 😂', '„Wenn du das lesen kannst, bring mir Kaffee.“', 10, 'humor', 'lustig', '12-99', '', 'Socken mit Spruch lustig {Damen|Herren}', true),
+  p('spruchsocken', 'Socken mit Spruch', '🧦 😂', '„Wenn du das lesen kannst, bring mir Kaffee.“', 10, 'humor', 'lustig', '16-99', '', 'Socken mit Spruch lustig {Damen|Herren}', true),
   p('entscheidungswuerfel', 'Entscheidungswürfel', '🎲 🤷', '„Ja, nein, vielleicht“ – für schwere Entscheidungen.', 8, 'humor spiele', 'lustig', '12-99', '', 'Entscheidungswürfel', true),
   p('muhdose', 'Muhdose', '🐄 😂', 'Umdrehen und muhen lassen – Nostalgie garantiert.', 6, 'humor', 'lustig', '4-99', '', 'Muhdose'),
   // Valentinstag & Paare (nur für Valentinstag, nicht beim Wichteln)

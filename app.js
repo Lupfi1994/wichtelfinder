@@ -352,11 +352,12 @@ function ideen() {
 let wlTab = 'search';
 function wunschliste() {
   const v = WL.get();
+  let grp = ''; try { grp = sessionStorage.getItem('ww_group') || ''; } catch {}
   app.innerHTML = `<div class="wrap"><div class="wl-layout">
     <div>
       <span class="eyebrow"><span class="dot"></span>Meine Wunschliste</span>
       <div style="margin-top:18px"><input class="name-input" id="wl-name" maxlength="40" placeholder="Dein Name" value="${esc(v.name)}"></div>
-      <p class="muted" style="margin:6px 0 0">Wünsche sammeln, Notizen ergänzen (z. B. Größe oder Farbe) und den Link an deinen Wichtel schicken.</p>
+      <p class="muted" style="margin:6px 0 0">${grp ? `Für eure Wichtelgruppe „${esc(grp)}“: Wünsche sammeln und den Link in die Gruppe schicken.` : 'Wünsche sammeln, Notizen ergänzen (z. B. Größe oder Farbe) und den Link an deinen Wichtel schicken.'}</p>
       <div id="wl-list"></div>
     </div>
     <aside class="sticky">
@@ -447,7 +448,7 @@ function wunschliste() {
       try { await navigator.clipboard.writeText(url); toast('Link kopiert – jetzt an deinen Wichtel senden!'); }
       catch { prompt('Link kopieren:', url); }
     };
-    const links = () => { const url = shareUrl(); $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(`🎁 Meine Wunschliste fürs Wichteln: ${url}`); $('#preview').href = url.slice(url.indexOf('#')); };
+    const links = () => { const url = shareUrl(); $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(`🎁 Meine Wunschliste fürs Wichteln${grp ? ` „${grp}“` : ''}: ${url}`); $('#preview').href = url.slice(url.indexOf('#')); };
     links(); $('#wl-list').addEventListener('change', links); $('#wl-name').addEventListener('change', links);
   }
 }
@@ -646,9 +647,10 @@ function losLink(g, i) {
   return location.href.split('#')[0] + '#/los/' + code;
 }
 function inviteText(g, i) {
-  return `Hallo ${g.people[i].name}! 🎁\n\nDu bist beim Wichteln „${g.name}“ dabei${g.date ? ` (Bescherung: ${fmtDate(g.date)})` : ''}${g.budget ? `, Budget: ${g.budget} €` : ''}.\n\nHier siehst du, wen du beschenkst – der Link ist nur für dich:\n${losLink(g, i)}`;
+  return `Hallo ${g.people[i].name}! 🎁\n\nDu bist beim Wichteln „${g.name}“ dabei${g.date ? ` (Bescherung: ${fmtDate(g.date)})` : ''}${g.budget ? `, Budget: ${g.budget} €` : ''}.\n\nHier siehst du, wen du beschenkst – der Link ist nur für dich:\n${losLink(g, i)}\n\nDanach kannst du dort deine eigene Wunschliste erstellen und in unsere Gruppe schicken – dann weiß dein Wichtel, worüber du dich freust. 🎄`;
 }
 
+const groupCallText = g => `🎁 Wichteln „${g.name}“: Bitte erstellt eure Wunschliste und teilt den Link hier im Chat – dann weiß jeder Wichtel, was gewünscht ist!\n${location.href.split('#')[0]}#/wunschliste`;
 function gruppeDetail(id) {
   const g = GR.get(id);
   if (!g) { location.hash = '#/gruppe'; return; }
@@ -683,8 +685,9 @@ function gruppeDetail(id) {
       <aside class="sticky">
         <div class="panel">
           <h2>${sentCount === g.people.length ? '🎉 Alle eingeladen!' : `${sentCount} von ${g.people.length} verschickt`}</h2>
-          <p class="hint">Tipp: Bitte alle, im Gruppenchat ihre <a class="link" href="#/wunschliste">Wunschliste</a> zu teilen – so weiß jeder Wichtel, was gewünscht ist.</p>
+          <p class="hint">Tipp: Schick einen Aufruf in euren Gruppenchat, damit alle ihre <a class="link" href="#/wunschliste">Wunschliste</a> teilen – so weiß jeder Wichtel, was gewünscht ist.</p>
           <div class="stack">
+            <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(groupCallText(g))}">💬 Wunschlisten-Aufruf per WhatsApp</a>
             <a class="btn btn-primary" href="${budgetPage(g.budget)}">Ideen ${g.budget ? 'bis ' + g.budget + ' €' : 'ansehen'}</a>
             <button class="btn btn-ghost" id="redraw">↺ Neu auslosen</button>
             <button class="btn btn-ghost" id="delete" style="color:var(--red)">Gruppe löschen</button>
@@ -751,10 +754,16 @@ function los(code) {
       $('#next').hidden = false;
     }, 650);
   };
-  app.insertAdjacentHTML('beforeend', `<div class="wrap" id="next" hidden><div class="steps los-next">
+  try { sessionStorage.setItem('ww_group', d.g); } catch {}
+  const wl = WL.get();
+  const wish = wl.items.length
+    ? `<div class="panel los-wish"><h2>📝 Deine Wunschliste für „${esc(d.g)}“</h2><p class="hint">Du hast schon ${wl.items.length} ${wl.items.length === 1 ? 'Wunsch' : 'Wünsche'} gespeichert. Schick deine Liste in die Gruppe – dein Wichtel sieht sie, ohne dass du weißt, wer es ist.</p>
+      <div class="hero-cta center"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`🎁 Meine Wunschliste fürs Wichteln „${d.g}“: ${shareUrl()}`)}">💬 In die Gruppe schicken</a><a class="btn btn-ghost" href="#/wunschliste">Liste bearbeiten</a></div></div>`
+    : `<div class="panel los-wish"><h2>📝 Und was wünschst du dir?</h2><p class="hint">Erstelle in einer Minute deine Wunschliste und schick den Link in eure Gruppe. So bekommst du garantiert etwas, das dir gefällt – und dein Wichtel muss nicht raten.</p>
+      <div class="hero-cta center"><a class="btn btn-accent" href="#/wunschliste">Wunschliste erstellen →</a></div></div>`;
+  app.insertAdjacentHTML('beforeend', `<div class="wrap" id="next" hidden>${wish}<div class="steps los-next">
     <a class="step" href="#/quiz"><div class="num">✨</div><h3>Geschenk für ${esc(d.t)} finden</h3><p>Sechs kurze Fragen – und du bekommst passende Ideen.</p></a>
     <a class="step" href="${budgetPage(d.b)}"><div class="num">💶</div><h3>Ideen ${d.b ? 'bis ' + d.b + ' €' : 'stöbern'}</h3><p>Handverlesene Wichtelgeschenke in eurem Budget.</p></a>
-    <a class="step" href="#/wunschliste"><div class="num">📝</div><h3>Eigene Wunschliste</h3><p>Erstelle deine Liste und teile sie im Gruppenchat – dein Wichtel freut sich.</p></a>
   </div></div>`);
 }
 

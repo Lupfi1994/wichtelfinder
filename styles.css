@@ -555,3 +555,5 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .td-body p strong { color: var(--ink); }
 .td-body .btn { margin-top: 8px; }
 @media (max-width: 640px) { .top-detail li { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 14px; } .td-em { width: 52px; height: 52px; font-size: 26px; border-radius: 14px; } }
+.los-wish { max-width: 640px; margin: 8px auto 28px; text-align: center; }
+.los-wish h2 { margin-bottom: 8px; }
