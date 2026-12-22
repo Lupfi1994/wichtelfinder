@@ -5,7 +5,8 @@ const CONFIG = {
   tag: 'httwwwyou017b-21',
   domain: 'www.amazon.de',
   siteName: 'Wichtelfinder',
-  siteUrl: 'https://wichtelfinder.de'
+  siteUrl: 'https://wichtelfinder.de',
+  stats: '' // GoatCounter-Code (z. B. 'wichtelfinder' → wichtelfinder.goatcounter.com); leer = keine Statistik
 };
 
 const INTERESTS = [

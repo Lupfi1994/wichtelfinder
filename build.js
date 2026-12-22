@@ -10,6 +10,10 @@ const { CONFIG, INTERESTS, PRICE_STEPS, TINTS, LOVE, EASTER, OCCASION } = D;
 const ALL = D.PRODUCTS;
 const PRODUCTS = ALL.filter(p => !LOVE.has(p.id) && !EASTER.has(p.id) && !OCCASION.has(p.id)); // romantische/Oster-Ideen nur auf ihren Anlass-Seiten
 const SITE = CONFIG.siteUrl.replace(/\/$/, '');
+// Cookielose Statistik (GoatCounter): nur aktiv, wenn CONFIG.stats gesetzt ist
+const STATS_HOST = CONFIG.stats ? `https://${CONFIG.stats}.goatcounter.com` : '';
+const STATS_IMG = STATS_HOST ? ' ' + STATS_HOST : '';
+const STATS_META = STATS_HOST ? `<meta name="stats" content="${STATS_HOST}">\n` : '';
 const TODAY = new Date().toISOString().slice(0, 10);
 const YEAR = new Date().getFullYear();
 
@@ -347,7 +351,7 @@ function layout({ url, title, desc, body, schema = [], ideas = false }) {
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:${STATS_IMG}; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -357,7 +361,7 @@ ${ogTags(title, desc, canon)}
 <meta name="theme-color" content="#FAF7F2">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css">
+${STATS_META}<link rel="stylesheet" href="/styles.css">
 ${schema.map(ld).join('\n')}
 </head>
 <body>
@@ -365,6 +369,8 @@ ${header(ideas)}
 <main>${body}</main>
 ${footer}
 <script src="/season.js" defer></script>
+<script src="/more.js" defer></script>
+<script src="/stats.js" defer></script>
 </body>
 </html>`;
 }
@@ -414,6 +420,7 @@ const PICKS = {
   '/geschenkideen/muttertag-unter-20-euro/': ['fototasse', 'handcreme', 'teeset', 'kirschkernkissen', 'badebomben']
 };
 const pickWarn = [];
+const SHOW = 48; // Karten, die sofort sichtbar sind – der Rest erscheint per „Weitere Ideen anzeigen“ (more.js)
 
 // Top 5 im Detail: für wen und worauf achten (Texte aus tips.js)
 const topDetail = (top, o) => {
@@ -476,7 +483,8 @@ pages.forEach(pg => {
   ${pillNav(pg)}
   ${topDetail(top, pg.o)}
   <p class="count">${items.length} Ideen · zuletzt aktualisiert am ${new Date(TODAY).toLocaleDateString('de-DE')}</p>
-  <div class="grid">${items.map((p, i) => card(p, i, pg.o)).join('')}</div>
+  <div class="grid" data-more-grid>${items.map((p, i) => i < SHOW ? card(p, i, pg.o) : card(p, i, pg.o).replace('<article class="card"', '<article hidden class="card"')).join('')}</div>
+  ${items.length > SHOW ? `<div class="more-wrap"><button type="button" class="btn btn-ghost" data-more>Weitere Ideen anzeigen (<span>${items.length - SHOW}</span>)</button></div><noscript><style>.grid>.card[hidden]{display:flex}[data-more]{display:none}</style></noscript>` : ''}
   ${gift ? ctaBand.replace('Wichtelgeschenke, die wirklich passen', 'Geschenkideen, die wirklich passen') : ctaBand}
   <section class="prose" style="padding-bottom:24px">
     ${tips}
@@ -637,6 +645,8 @@ writePage('/ueber-uns/', layout({
 /* ---------- Startseite: SEO-Kopf + statischer Inhalt ---------- */
 const idx = path.join(ROOT, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
+html = html.replace(/img-src 'self' data:[^;]*;/, `img-src 'self' data:${STATS_IMG};`).replace(/\n?\s*<meta name="stats"[^>]*>/, '');
+if (STATS_META) html = html.replace('<link rel="stylesheet"', STATS_META.trim() + '\n  <link rel="stylesheet"');
 const homeTitle = 'Wichteln: Geschenkideen & Wunschliste – Wichtelgeschenk-Finder | Wichtelfinder';
 const homeDesc = `Wichteln leicht gemacht: Lose online ziehen, mit dem Geschenk-Finder in 60 Sekunden das passende Wichtelgeschenk finden, ${PRODUCTS.length} Ideen nach Budget, Alter und Interessen entdecken oder eine Wunschliste teilen.`;
 const seoHead = `<!--SEO-->

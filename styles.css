@@ -557,3 +557,10 @@ h1, h2, h3 { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 @media (max-width: 640px) { .top-detail li { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 14px; } .td-em { width: 52px; height: 52px; font-size: 26px; border-radius: 14px; } }
 .los-wish { max-width: 640px; margin: 8px auto 28px; text-align: center; }
 .los-wish h2 { margin-bottom: 8px; }
+
+/* Quiz-Ergebnis teilen */
+.share-panel { margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+.share-panel h2 { margin-bottom: 4px; }
+.share-panel .hint { margin: 0; max-width: 46ch; }
+.share-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.share-note { margin-top: 14px; }

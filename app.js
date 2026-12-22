@@ -223,9 +223,11 @@ function quizView() {
 }
 function nextStep() {
   if (quiz.step < QUESTIONS.length - 1) { quiz.step++; quizView(); }
-  else { sessionStorage.setItem('ww_quiz', JSON.stringify(quiz.a)); history.replaceState(null, '', '#/quiz/zurueck'); location.hash = '#/ergebnis'; }
+  else { if (quiz.a.seed == null) quiz.a.seed = Math.floor(Math.random() * 1e6); sessionStorage.setItem('ww_quiz', JSON.stringify(quiz.a)); history.replaceState(null, '', '#/quiz/zurueck'); location.hash = '#/ergebnis'; }
 }
 
+// Kleiner, pro Quiz fester Zufall: Abwechslung bei Gleichstand, geteilte Ergebnisse bleiben identisch
+const jitter = (id, seed = 0) => { let h = seed | 0; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 2654435761); return ((h >>> 0) % 1000) / 2000; };
 function scoreProduct(p, a) {
   const g = a.g || '';
   if (p.pr > a.budget || a.age < p.lo || a.age > p.hi) return null;
@@ -251,11 +253,21 @@ function scoreProduct(p, a) {
   if (a.person === 'gut' && !p.u) s += 1;
   const r = a.budget >= 999 ? p.pr / 60 : p.pr / a.budget;
   s += r >= .6 ? 1.5 : r >= .35 ? .75 : 0;
-  return { p, s: s + Math.random() * .5, why };
+  return { p, s: s + jitter(p.id, a.seed), why };
 }
-function results() {
-  let a;
-  try { a = JSON.parse(sessionStorage.getItem('ww_quiz')); } catch {}
+// Geteiltes Quiz-Ergebnis (#/ergebnis/<code>): Antworten prüfen, bevor sie verwendet werden
+const optOk = (id, v) => QUESTIONS.find(q => q.id === id).opts.some(o => o[0] === v);
+const cleanQuiz = o => o && typeof o === 'object' && optOk('anlass', o.anlass) && optOk('budget', o.budget) && optOk('stil', o.stil)
+  && [null, '', 'w', 'm'].includes(o.g) && Number.isInteger(o.age) && o.age >= 1 && o.age <= 99
+  ? { anlass: o.anlass, g: o.g, age: o.age, person: optOk('person', o.person) ? o.person : 'etwas', budget: o.budget, stil: o.stil, interessen: (Array.isArray(o.interessen) ? o.interessen : []).filter(i => interestName[i]).slice(0, 21), seed: Number.isInteger(o.seed) && o.seed >= 0 && o.seed < 1e6 ? o.seed : 0 } : null;
+function results(code) {
+  let a, shared = false;
+  if (code) {
+    try { a = cleanQuiz(b64dec(code)); } catch { a = null; }
+    if (a) { shared = true; sessionStorage.setItem('ww_quiz', JSON.stringify(a)); }
+    history.replaceState(null, '', '#/ergebnis');
+  }
+  if (!a) try { a = JSON.parse(sessionStorage.getItem('ww_quiz')); } catch {}
   if (!a || a.age == null) { location.hash = '#/quiz'; return; }
   const scored = PRODUCTS.map(p => scoreProduct(p, a)).filter(Boolean).sort((x, y) => y.s - x.s);
   const extra = scored.length < 8 && a.budget < 999 ? PRODUCTS.map(p => p.pr > a.budget && scoreProduct(p, { ...a, budget: 999 })).filter(Boolean).sort((x, y) => x.p.pr - y.p.pr).slice(0, 8) : [];
@@ -273,17 +285,31 @@ function results() {
       <span class="eyebrow"><span class="dot"></span>${scored.length} passende Ideen</span>
       <h1>Diese Geschenke passen am besten</h1>
       <div class="summary">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-      <div class="hero-cta center"><a href="#/quiz" class="btn btn-ghost btn-sm">↺ Quiz neu starten</a><a href="#/ideen" class="btn btn-ghost btn-sm">Alle Ideen durchstöbern</a></div>
+      <div class="hero-cta center"><a href="#/quiz" class="btn btn-ghost btn-sm">↺ ${shared ? 'Eigenes Quiz starten' : 'Quiz neu starten'}</a><a href="#/ideen" class="btn btn-ghost btn-sm">Alle Ideen durchstöbern</a></div>
+      ${shared ? '<p class="hint share-note">💌 Diese Ideen hat dir jemand geschickt.</p>' : ''}
     </div>
     ${scored.length ? `<div class="grid" id="res"></div><div class="more-wrap"><button class="btn btn-ghost" id="more">Weitere Ideen anzeigen</button></div>`
       : extra.length ? '' : `<div class="empty"><div class="big">🔍</div>Für diese Kombination haben wir leider nichts gefunden. Versuch es mit einem höheren Budget.</div>`}
     ${extra.length ? `<div class="section-head" style="margin-top:40px"><div><h2>Etwas über dem Budget</h2><p>Falls du ein paar Euro drauflegen magst – diese Ideen passen auch.</p></div></div><div class="grid">${extra.map((x, i) => card(x.p, { g: a.g || '', age: a.age, i })).join('')}</div>` : ''}
+    ${scored.length || extra.length ? `<div class="panel share-panel">
+      <div><h2>Ideen weiterschicken</h2><p class="hint">Du suchst gemeinsam mit anderen? Schick ihnen diese Ergebnisliste – sie sehen genau die gleichen Ideen.</p></div>
+      <div class="share-btns"><a class="btn btn-wa btn-sm" id="share-wa" target="_blank" rel="noopener">💬 Per WhatsApp</a><button type="button" class="btn btn-ghost btn-sm" id="share-copy">🔗 Link kopieren</button></div>
+    </div>` : ''}
     <div class="panel" style="margin-top:40px;text-align:center">
       <h2>Nicht das Richtige dabei?</h2>
       <p class="hint" style="margin-bottom:16px">Durchsuche direkt den Amazon-Katalog mit passenden Stichworten.</p>
       <a class="btn btn-primary btn-sm" target="_blank" rel="sponsored noopener" href="${amzSearch(more)}">Auf Amazon weitersuchen ${ICON.ext}</a>
     </div>
   </div>`;
+  const shareLink = location.href.split('#')[0] + '#/ergebnis/' + b64enc(a);
+  const shareText = `🎁 Schau mal, diese Geschenkideen (${q('anlass')[2]}, ${q('budget')[2]}) hat der Wichtelfinder gefunden: ${shareLink}`;
+  if ($('#share-wa')) {
+    $('#share-wa').href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+    $('#share-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(shareLink); toast('Link kopiert'); }
+      catch { window.prompt('Link zum Kopieren:', shareLink); }
+    };
+  }
   if (!scored.length) return;
   let shown = 0;
   const add = () => {
@@ -780,6 +806,7 @@ function legal(kind) {
     : `<h2>Keine Registrierung, keine Cookies</h2><p>Diese Seite setzt keine Tracking-Cookies. Deine Wunschliste und Quiz-Antworten werden ausschließlich lokal in deinem Browser (localStorage / sessionStorage) gespeichert und nicht an einen Server übertragen.</p>
       <h2>Wichtelgruppen</h2><p>Namen, E-Mail-Adressen und die Auslosung einer Wichtelgruppe werden nur im Browser der organisierenden Person gespeichert. Jede eingeladene Person erhält einen Link, in dem nur ihr eigener Name, der gezogene Name und die Gruppendetails kodiert sind. Es werden keine Daten an einen Server übertragen; E-Mails werden über das eigene Mailprogramm verschickt.</p>
       <h2>Geteilte Wunschlisten</h2><p>Beim Teilen wird der Inhalt der Liste direkt im Link kodiert. Nur Personen, denen du den Link schickst, können die Liste sehen.</p>
+      ${document.querySelector('meta[name="stats"]') ? `<h2>Besucherstatistik (GoatCounter)</h2><p>Um zu verstehen, welche Seiten und Geschenkideen hilfreich sind, zählen wir Seitenaufrufe und Klicks auf Amazon-Links mit GoatCounter (Martin Tournoij, Niederlande). Es werden keine Cookies gesetzt und keine Daten im Browser gespeichert. Übertragen werden die aufgerufene Seite, der Titel eines angeklickten Produkts, die verweisende Seite, Bildschirmgröße sowie technisch bedingt IP-Adresse und Browserkennung. GoatCounter speichert die IP-Adresse nicht, sondern bildet daraus nur kurzzeitig eine anonyme Prüfsumme, um doppelte Aufrufe zu erkennen. Persönliche Codes in Los- und Wunschlisten-Links werden nicht übertragen. Rechtsgrundlage ist unser berechtigtes Interesse an einer bedarfsgerechten Gestaltung der Website (Art. 6 Abs. 1 lit. f DSGVO). Details: <a class="link" href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">Datenschutz bei GoatCounter</a>.</p>` : ''}
       <h2>Amazon-Partnerprogramm</h2><p>Diese Seite nimmt am Amazon EU-Partnerprogramm teil. Wenn du auf einen Amazon-Link klickst, kann Amazon Cookies setzen, um die Herkunft der Bestellung nachzuvollziehen. Details findest du in der Datenschutzerklärung von Amazon.</p>
       <h2>Hosting</h2><p>Diese Website wird über GitHub Pages bereitgestellt (GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Beim Aufruf der Seite verarbeitet GitHub technisch notwendige Daten wie deine IP-Adresse, um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). GitHub ist unter dem EU-US Data Privacy Framework zertifiziert. Details: <a class="link" href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
       <h2>Verantwortlicher</h2><p>Siehe <a class="link" href="#/impressum">Impressum</a>.</p>`}
