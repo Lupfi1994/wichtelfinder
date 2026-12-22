@@ -175,5 +175,13 @@ module.exports = {
   thermobecher: ['Für Pendler und alle, die ihren Kaffee mitnehmen – auch als Abschiedsgeschenk ins neue Büro.', 'Auslaufsicher und spülmaschinenfest sind die wichtigsten Punkte. Doppelwandiger Edelstahl hält am längsten warm.'],
   brotsalz: ['Der traditionelle Gruß zum Einzug – steht für Wohlstand und dass es nie an etwas fehlt.', 'Ein frisches Brot vom Bäcker dazu macht es komplett. Ein schönes Salzgefäß bleibt lange in der Küche.'],
   fussmatteeinzug: ['Für alle, die gerade ein neues Zuhause beziehen.', 'Kokosmatten sind robust für draußen, Baumwolle eher für innen. Vorher grob die Größe vor der Tür erfragen.'],
-  duftkerzen: ['Für alle, die es zu Hause gemütlich mögen – Freundin, Schwester oder Kollegin.', 'Sojawachs brennt sauberer als Paraffin. Lieber dezente Düfte wie Vanille oder Baumwolle wählen, wenn du den Geschmack nicht kennst.']
+  duftkerzen: ['Für alle, die es zu Hause gemütlich mögen – Freundin, Schwester oder Kollegin.', 'Sojawachs brennt sauberer als Paraffin. Lieber dezente Düfte wie Vanille oder Baumwolle wählen, wenn du den Geschmack nicht kennst.'],
+  gintasting: ['Für Gin-Fans und alle, die gern neue Sorten probieren – ideal für einen gemeinsamen Abend.', 'Sets mit Tonic und Botanicals sind vollständiger. Nur an Erwachsene verschenken und auf die Mindesthaltbarkeit des Tonics achten.'],
+  cocktailset: ['Für Gastgeber und alle, die zu Hause gern Cocktails mixen.', 'Edelstahl-Sets mit Messbecher und Barlöffel sind am vielseitigsten. Ein Rezeptbuch dazu macht den Einstieg leichter.'],
+  smartplug: ['Für Technikfans, die ihr Zuhause per App oder Sprachbefehl steuern wollen.', 'Auf Kompatibilität mit Alexa, Google oder HomeKit achten. Modelle mit Strommessung zeigen zusätzlich den Verbrauch.'],
+  faszienrolle: ['Für Läufer, Fitnessfans und alle, die viel sitzen und Verspannungen kennen.', 'Für Einsteiger eher eine mittelharte Rolle wählen. Ein Set mit kleinem Ball erreicht auch Nacken und Füße.'],
+  springseil: ['Für Sportler, die zu Hause oder unterwegs schnell trainieren wollen.', 'Die Länge sollte verstellbar sein. Der Zähler zeigt Sprünge und Kalorien – das motiviert.'],
+  stirnlampe: ['Für Läufer, Camper und Heimwerker – überall, wo man beide Hände braucht.', 'Per USB aufladbar spart Batterien. Ein Rotlicht-Modus blendet nicht und ist beim Campen angenehm.'],
+  werkzeugset: ['Für die erste eigene Wohnung oder alle, die kleine Reparaturen selbst erledigen.', 'Lieber wenige gute Werkzeuge als viele billige. Ein stabiler Koffer hält alles zusammen.'],
+  schlauchschal: ['Für Radfahrer, Läufer und alle, die im Winter draußen unterwegs sind.', 'Fleece wärmt, Merino ist atmungsaktiver beim Sport. Einfarbige Modelle passen zu jeder Jacke.']
 };

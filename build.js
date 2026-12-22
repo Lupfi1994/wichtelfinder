@@ -399,7 +399,19 @@ const PICKS = {
   '/wichtelgeschenke/teenager/': ['fotolichterkette', 'powerbank', 'mondlampe', 'btbox', 'duschlautsprecher'],
   '/wichtelgeschenke/buero-kollegen/': ['tassenwaermer', 'glueckskekse', 'spruchtasse', 'newtonpendel', 'zengarten'],
   '/wichtelgeschenke/schrottwichteln/': ['ruehrtasse', 'klopapier', 'riesengummibaer', 'glueckskekse', 'ofenhandschuh'],
-  '/wichtelgeschenke/last-minute/': ['socken', 'teeset', 'kaffeeset', 'puzzle1000', 'handwaermer']
+  '/wichtelgeschenke/last-minute/': ['socken', 'teeset', 'kaffeeset', 'puzzle1000', 'handwaermer'],
+  '/wichtelgeschenke/technik/': ['powerbank', 'btbox', 'tassenwaermer', 'mondlampe', 'smartplug'],
+  '/wichtelgeschenke/heimwerken-auto/': ['multitool', 'laserentfernung', 'werkzeugset', 'schraubendreher', 'reifendruck'],
+  '/wichtelgeschenke/sport-fitness/': ['faszienrolle', 'trinkflasche', 'sporthandtuch', 'springseil', 'schlauchschal'],
+  '/wichtelgeschenke/outdoor/': ['thermoskanne', 'stirnlampe', 'multitool', 'handwaermer', 'schlauchschal'],
+  '/wichtelgeschenke/wein-bier-drinks/': ['craftbeer', 'whiskysteine', 'gintasting', 'cocktailset', 'weinbelueft'],
+  '/geschenkideen/': ['kirschkernkissen', 'escape', 'kraeuter', 'kaffeeset', 'fotolichterkette'],
+  '/geschenkideen/geburtstag/': ['escape', 'kraeuter', 'popcornset', 'kirschkernkissen', 'fotolichterkette'],
+  '/geschenkideen/geburtstag-unter-20-euro/': ['kraeuter', 'escape', 'popcornset', 'handcreme', 'kaffeeset'],
+  '/geschenkideen/geburtstag-frau/': ['handcreme', 'kirschkernkissen', 'duftkerzen', 'teeset', 'schmuckkaestchen'],
+  '/geschenkideen/geburtstag-mann/': ['multitool', 'whiskysteine', 'craftbeer', 'grillbesteck', 'laserentfernung'],
+  '/geschenkideen/muttertag/': ['fototasse', 'kirschkernkissen', 'teeset', 'handcreme', 'duftkerzen'],
+  '/geschenkideen/muttertag-unter-20-euro/': ['fototasse', 'handcreme', 'teeset', 'kirschkernkissen', 'badebomben']
 };
 const pickWarn = [];
 
@@ -439,7 +451,7 @@ pages.forEach(pg => {
     [`Wie viel kostet ein ${noun} ${subj}?`, `Die Ideen auf dieser Seite kosten ungefähr ${range(items)}. ${under(10)} davon liegen bei bis zu 10 €, ${under(20)} bei bis zu 20 €. Die Preise sind ungefähre Richtwerte und schwanken bei Amazon je nach Variante.`],
     [`Was sind günstige ${nounPl} ${subj}?`, `Die günstigsten Ideen sind ${list(cheap)}.`]
   ];
-  pg.faq = faq; pg.top = list(top);
+  pg.faq = faq; pg.top = list(top); pg.topItems = top; pg.count = items.length; pg.minPr = items[0].pr;
   const [hubName, hubUrl] = gift ? ['Geschenkideen', '/geschenkideen/'] : ['Wichtelgeschenke', '/wichtelgeschenke/'];
   const trail = pg.url === hubUrl ? [['Start', '/'], [hubName, hubUrl]] : [['Start', '/'], [hubName, hubUrl], [pg.name.replace(/^\W+\s/u, ''), pg.url]];
   const tips = gift ? `<h2>Tipps für das passende Geschenk</h2>
@@ -716,3 +728,6 @@ if (pickWarn.length) console.warn('⚠ Top-Auswahl nicht auf der Seite: ' + pick
 if (missingTips.size) console.warn('⚠ Top-Ideen ohne Text in tips.js: ' + [...missingTips].join(', '));
 if (SITE.includes('DEINE-DOMAIN')) console.warn('⚠ In data.js noch siteUrl auf deine echte Domain setzen und erneut "node build.js" ausführen.');
 if (/^DEINE|https?:/i.test(CONFIG.tag)) console.warn('⚠ In data.js noch die Amazon-Tracking-ID (z. B. name-21) eintragen.');
+
+// Daten für Pinterest-Pins (tools/pins.js)
+if (process.env.PINS_OUT) fs.writeFileSync(process.env.PINS_OUT, JSON.stringify(pages.map(pg => ({ url: pg.url, name: pg.name, h1: pg.h1, desc: pg.desc, count: pg.count, minPr: pg.minPr, gift: pg.kind === 'gift', group: pg.group, top: pg.topItems.map(p => ({ n: p.n, e: p.e, pr: p.pr, t: TINTS[p.i[0]] || '#F4EBDD' })) }))));
