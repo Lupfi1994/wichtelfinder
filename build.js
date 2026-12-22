@@ -5,10 +5,10 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = __dirname;
-const D = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';({CONFIG,INTERESTS,VIBES,PRICE_STEPS,TINTS,PRODUCTS,LOVE})');
-const { CONFIG, INTERESTS, PRICE_STEPS, TINTS, LOVE } = D;
+const D = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8') + ';({CONFIG,INTERESTS,VIBES,PRICE_STEPS,TINTS,PRODUCTS,LOVE,EASTER,OCCASION})');
+const { CONFIG, INTERESTS, PRICE_STEPS, TINTS, LOVE, EASTER, OCCASION } = D;
 const ALL = D.PRODUCTS;
-const PRODUCTS = ALL.filter(p => !LOVE.has(p.id)); // romantische Ideen nur auf den Valentinstag-Seiten
+const PRODUCTS = ALL.filter(p => !LOVE.has(p.id) && !EASTER.has(p.id) && !OCCASION.has(p.id)); // romantische/Oster-Ideen nur auf ihren Anlass-Seiten
 const SITE = CONFIG.siteUrl.replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 const YEAR = new Date().getFullYear();
@@ -207,7 +207,7 @@ add({ ...GIFT, url: '/geschenkideen/opa/', name: '👴 Opa', h1: 'Geschenke für
 const vday = (() => { const n = new Date(TODAY); for (const y of [n.getFullYear(), n.getFullYear() + 1]) { const d = new Date(y, 1, 14); if (d >= n) return d; } })();
 const VDAY = vday.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const VAL_I = ['wellness', 'beauty', 'naschen', 'drinks', 'kochen', 'wohnen', 'film', 'reisen', 'kaffee', 'musik', 'kreativ', 'spiele'];
-const VAL = ALL.filter(p => LOVE.has(p.id) || (!XMAS.has(p.id) && !/weihnacht|advent/i.test(p.n + p.d) && p.lo <= 25 && p.hi >= 40 && !p.i.includes('humor')
+const VAL = ALL.filter(p => LOVE.has(p.id) || (!XMAS.has(p.id) && !EASTER.has(p.id) && !OCCASION.has(p.id) && !/weihnacht|advent/i.test(p.n + p.d) && p.lo <= 25 && p.hi >= 40 && !p.i.includes('humor')
   && (p.v.includes('edel') || p.v.includes('gemuetlich')) && p.i.some(i => VAL_I.includes(i))));
 const VAL_TOP = { all: ['ewigerose', 'liebesbuch', 'sternenkarte', 'dateideen', 'massagekerze'], sie: ['herzkette', 'ewigerose', 'liebesbuch', 'rosenbaer', 'massagekerze'], ihn: ['dateideen', 'liebesbuch', 'whiskysteine', 'paarfragen', 'sternenkarte'] };
 const valRank = (key, extra) => p => (VAL_TOP[key].includes(p.id) ? 40 - VAL_TOP[key].indexOf(p.id) : 0) + (LOVE.has(p.id) ? 10 : 0) + (p.v.includes('edel') ? 2 : 0) + extra(p);
@@ -244,6 +244,72 @@ add({ ...GIFT, url: '/geschenkideen/vatertag/', name: '👨 Vatertag', h1: 'Gesc
   desc: `Vatertag ist am ${FDAY}. ${DAD.length} Geschenkideen für Papa: Grillen, Bier & Whisky, Werkzeug und Outdoor – von ca. ${range(DAD)}.`,
   intro: `Vatertag ist am ${FDAY} (Christi Himmelfahrt). Diese Ideen kommen bei Papa an: vom Grillzubehör über Craft-Beer und Whisky bis zu Werkzeug, Outdoor-Ausrüstung und Erinnerungen zum Ausfüllen. Tipp: Rechtzeitig bestellen – über das lange Wochenende dauert der Versand oft länger.`,
   items: DAD });
+
+/* ---------- Weitere Anlässe ---------- */
+const topRank = (top, extra) => p => (top.includes(p.id) ? 100 - top.indexOf(p.id) * 10 : 0) + extra(p);
+const notJoke = p => !(p.v.length === 1 && p.v[0] === 'lustig') && !p.i.includes('humor');
+const adult = p => p.lo <= 25 && p.hi >= 50 && !/[WM]/.test(p.g);
+const has = (p, list) => p.i.some(i => list.includes(i));
+const DEADLINE = 'Tipp: Rechtzeitig bestellen – kurz vor dem Termin dauert der Versand oft länger.';
+
+const oday = (() => { const n = new Date(TODAY); for (const y of [n.getFullYear(), n.getFullYear() + 1]) { const d = easter(y); if (d >= n) return d; } })();
+const ODAY = oday.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const OST_TOP = ['schokohase', 'eierfarben', 'osternest', 'ostereiersuche', 'osterbacken'];
+const OST = ALL.filter(p => EASTER.has(p.id) || (YEARLY.includes(p) && p.pr <= 20 && p.lo <= 10 && notJoke(p) && !/[WM]/.test(p.g) && has(p, ['naschen', 'garten', 'kreativ', 'spiele']) && (p.v.includes('gemuetlich') || p.u)));
+add({ ...GIFT, url: '/geschenkideen/ostern/', name: '🐣 Ostern', h1: 'Geschenke zu Ostern: Ideen fürs Osternest', subj: 'zu Ostern', rank: topRank(OST_TOP, p => (EASTER.has(p.id) ? 10 : 0) + (p.i.includes('naschen') ? 2 : 0) + (p.hi <= 16 ? 1 : 0)), noun: ['Ostergeschenk', 'Ostergeschenke'], o: { age: 8 },
+  title: `Ostergeschenke ${oday.getFullYear()}: ${OST.length} Ideen fürs Osternest | Wichtelfinder`,
+  desc: `Ostern ist am ${ODAY}. ${OST.length} Ideen fürs Osternest – für Kinder, Familie und Freunde, von Schoko-Hase bis Eiersuche, ca. ${range(OST)}.`,
+  intro: `Ostersonntag ist am ${ODAY}. Hier findest du kleine Geschenke fürs Osternest: Süßes, Ideen zum Basteln und Spielen für Kinder und kleine Aufmerksamkeiten für Familie und Freunde. ${DEADLINE}`,
+  items: OST });
+
+const TEACH_TOP = ['lehrertasse', 'lehrerstift', 'kraeuter', 'pralinen', 'teeset'];
+const byId = id => ALL.find(p => p.id === id);
+const TEACH = ['lehrertasse', 'lehrerstift'].map(byId).concat(YEARLY.filter(p => adult(p) && p.pr <= 25 && notJoke(p) && has(p, ['kaffee', 'naschen', 'garten', 'wohnen', 'lesen', 'kreativ', 'wellness']) && !p.i.includes('beauty')));
+add({ ...GIFT, url: '/geschenkideen/lehrer/', name: '🍎 Lehrer & Erzieher', h1: 'Geschenke für Lehrer und Erzieher', subj: 'für Lehrer und Erzieher', rank: topRank(TEACH_TOP, p => (p.v.includes('gemuetlich') ? 1 : 0) + (p.u ? 1 : 0)), noun: ['Dankeschön', 'Dankeschön-Geschenke'], o: { age: 40 },
+  title: `Geschenke für Lehrer & Erzieher ${YEAR}: ${TEACH.length} Ideen zum Dankeschön | Wichtelfinder`,
+  desc: `Dankeschön zum Schuljahresende oder Kita-Abschied: ${TEACH.length} Geschenkideen für Lehrerinnen, Lehrer und Erzieher – auch als Klassengeschenk, ca. ${range(TEACH)}.`,
+  intro: 'Schuljahresende, Abschied aus der Kita oder einfach ein Danke: Diese Geschenke für Lehrerinnen, Lehrer, Erzieherinnen und Erzieher sind persönlich, aber nicht zu groß. Tipp: Sammelt als Klasse und legt eine Karte bei, auf der jedes Kind unterschreibt – das freut Lehrkräfte oft am meisten.',
+  items: TEACH });
+
+const BYE_TOP = ['abschiedsbuch', 'kraeuter', 'kaffeeset', 'thermobecher', 'pralinen'];
+const BYE = [byId('abschiedsbuch')].concat(YEARLY.filter(p => adult(p) && p.pr <= 40 && notJoke(p) && has(p, ['kaffee', 'naschen', 'drinks', 'garten', 'reisen', 'wohnen', 'lesen', 'wellness', 'kochen'])));
+add({ ...GIFT, url: '/geschenkideen/abschied-kollegen/', name: '👋 Abschied Kollegen', h1: 'Abschiedsgeschenke für Kollegen', subj: 'zum Abschied von Kollegen', rank: topRank(BYE_TOP, p => (p.i.includes('reisen') ? 1 : 0) + (p.u ? 1 : 0)), noun: ['Abschiedsgeschenk', 'Abschiedsgeschenke'], o: { age: 40 },
+  title: `Abschiedsgeschenke für Kollegen ${YEAR}: ${BYE.length} Ideen für Jobwechsel & Rente | Wichtelfinder`,
+  desc: `Kollege oder Kollegin geht? ${BYE.length} Abschiedsgeschenke für Jobwechsel, Umzug oder Ruhestand – persönlich, nützlich und auch als Sammelgeschenk, ca. ${range(BYE)}.`,
+  intro: 'Ein Kollege wechselt den Job, zieht weg oder geht in Rente? Diese Abschiedsgeschenke zeigen, dass die gemeinsame Zeit etwas bedeutet hat. Tipp: Ein Abschiedsbuch, in das jeder eine Seite schreibt, ist oft das Geschenk, das am längsten aufgehoben wird – zusammen mit einer Kleinigkeit fürs neue Kapitel.',
+  items: BYE });
+
+const HOME_TOP = ['brotsalz', 'fussmatteeinzug', 'kraeuter', 'duftstaebchen', 'schluesselbrett'];
+const HOME = ['brotsalz', 'fussmatteeinzug'].map(byId).concat(YEARLY.filter(p => adult(p) && p.pr <= 40 && has(p, ['wohnen', 'kochen', 'garten']) && !has(p, ['gaming', 'film', 'musik']) && (notJoke(p) || p.id === 'fussmatte')));
+add({ ...GIFT, url: '/geschenkideen/einzug/', name: '🏡 Einzug', h1: 'Geschenke zum Einzug und zur Einweihung', subj: 'zum Einzug', rank: topRank(HOME_TOP, p => (p.v.includes('praktisch') ? 1 : 0) + (p.i.includes('wohnen') ? 1 : 0)), noun: ['Einzugsgeschenk', 'Einzugsgeschenke'], o: { age: 30 },
+  title: `Geschenke zum Einzug ${YEAR}: ${HOME.length} Ideen zur Wohnungseinweihung | Wichtelfinder`,
+  desc: `Einweihungsparty steht an? ${HOME.length} Geschenke zum Einzug – von Brot und Salz über Pflanzen bis Deko für die neue Wohnung, ca. ${range(HOME)}.`,
+  intro: 'Neue Wohnung, neues Haus: Zum Einzug bringt man traditionell Brot und Salz mit – für Wohlstand und dass es nie an etwas fehlt. Hier findest du dazu passende Geschenke zur Einweihung: Praktisches für die Küche, Pflanzen und Deko, die das neue Zuhause gemütlich machen.',
+  items: HOME });
+
+const ANNI_TOP = ['sternenkarte', 'liebesbuch', 'fotoalbum', 'dateideen', 'ewigerose'];
+const ANNI = VAL.filter(p => !p.i.includes('beauty') || LOVE.has(p.id)).concat(YEARLY.filter(p => ['fotoalbum', 'collagerahmen', 'fotolichterkette', 'fotodrucker'].includes(p.id) && !VAL.includes(p)));
+add({ ...GIFT, url: '/geschenkideen/jahrestag/', name: '💑 Jahrestag', h1: 'Geschenke zum Jahrestag', subj: 'zum Jahrestag', rank: topRank(ANNI_TOP, p => (LOVE.has(p.id) ? 10 : 0) + (p.v.includes('edel') ? 2 : 0) + (p.i.includes('kreativ') ? 1 : 0)), noun: ['Jahrestagsgeschenk', 'Jahrestagsgeschenke'], o: { age: 30 },
+  title: `Geschenke zum Jahrestag ${YEAR}: ${ANNI.length} romantische Ideen | Wichtelfinder`,
+  desc: `Jahrestag, Hochzeitstag oder Kennenlerntag: ${ANNI.length} romantische und persönliche Geschenkideen für deine Partnerin oder deinen Partner, ca. ${range(ANNI)}.`,
+  intro: 'Ein Jahr, fünf Jahre oder zwanzig – zum Jahrestag zählt, dass das Geschenk zeigt, wie gut du dein Gegenüber kennst. Hier findest du romantische und persönliche Ideen: Erinnerungen an euren Tag, gemeinsame Erlebnisse und kleine Zeichen der Liebe. Tipp: Ein Foto oder eine handgeschriebene Karte macht jedes Geschenk persönlicher.',
+  items: ANNI });
+
+const GF_TOP = ['herzkette', 'ewigerose', 'kirschkernkissen', 'liebesbuch', 'duftkerzen'];
+const GF = ALL.filter(p => !EASTER.has(p.id) && !XMAS.has(p.id) && !/m/i.test(p.g) && p.lo <= 25 && p.hi >= 35 && (LOVE.has(p.id) || (YEARLY.includes(p) && notJoke(p) && (/w/i.test(p.g) || has(p, ['wellness', 'beauty', 'wohnen', 'naschen', 'kaffee'])) && (p.v.includes('edel') || p.v.includes('gemuetlich')))));
+add({ ...GIFT, url: '/geschenkideen/freundin/', name: '💝 Für die Freundin', h1: 'Geschenke für die Freundin', subj: 'für deine Freundin', rank: topRank(GF_TOP, p => (LOVE.has(p.id) ? 4 : 0) + (/w/i.test(p.g) ? 2 : 0) + (p.v.includes('edel') ? 1 : 0)), noun: ['Geschenk', 'Geschenke'], o: { g: 'w', age: 28 },
+  title: `Geschenke für die Freundin ${YEAR}: ${GF.length} Ideen, die von Herzen kommen | Wichtelfinder`,
+  desc: `Geschenk für deine Freundin gesucht? ${GF.length} Ideen zum Geburtstag, Jahrestag oder einfach so – Schmuck, Wellness, Gemütliches und Persönliches, ca. ${range(GF)}.`,
+  intro: 'Ob Geburtstag, Jahrestag oder einfach so: Diese Geschenke für deine Freundin verbinden Romantik, Wellness und kleine Dinge, die den Alltag schöner machen. Bei Kleidung und Schmuck führen die Links direkt zu Damenmodellen.',
+  items: GF });
+
+const BF_TOP = ['whiskysteine', 'dateideen', 'craftbeer', 'multitool', 'paarfragen'];
+const BF = ALL.filter(p => !EASTER.has(p.id) && !XMAS.has(p.id) && !/w/i.test(p.g) && p.lo <= 25 && p.hi >= 35 && !p.i.includes('beauty') && (['liebesbuch', 'dateideen', 'paarfragen', 'sternenkarte', 'liebesgutscheine', 'paartassen'].includes(p.id) || (YEARLY.includes(p) && (/m/i.test(p.g) || has(p, ['drinks', 'technik', 'gaming', 'heimwerken', 'outdoor', 'sport'])) && (p.v.includes('edel') || p.v.includes('praktisch') || p.u))));
+add({ ...GIFT, url: '/geschenkideen/freund/', name: '💙 Für den Freund', h1: 'Geschenke für den Freund', subj: 'für deinen Freund', rank: topRank(BF_TOP, p => (/m/i.test(p.g) ? 2 : 0) + (p.i.includes('drinks') ? 1 : 0) + (p.u ? 1 : 0)), noun: ['Geschenk', 'Geschenke'], o: { g: 'm', age: 28 },
+  title: `Geschenke für den Freund ${YEAR}: ${BF.length} Ideen, die wirklich ankommen | Wichtelfinder`,
+  desc: `Geschenk für deinen Freund gesucht? ${BF.length} Ideen zum Geburtstag, Jahrestag oder einfach so – Genuss, Gadgets, Erlebnisse zu zweit, ca. ${range(BF)}.`,
+  intro: 'Dein Freund sagt, er wünscht sich nichts? Diese Ideen kommen trotzdem an: Genuss wie Whisky und Craft-Beer, praktische Gadgets und Geschenke für gemeinsame Zeit zu zweit. Bei Kleidung führen die Links direkt zu Herrenmodellen.',
+  items: BF });
 
 /* ---------- Bausteine ---------- */
 const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];

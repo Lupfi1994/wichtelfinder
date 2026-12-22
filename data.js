@@ -710,6 +710,23 @@ const PRODUCTS = [
   p('dankeskarten', 'Kartenset „Danke“', '💌 🌿', 'Zehn hübsche Karten für liebe Worte.', 8, 'kreativ', 'gemuetlich', '10-99', '', 'Dankeskarten Set', true),
   p('schuhanzieher', 'Langer Schuhanzieher', '👞 🦯', 'Schuhe anziehen ohne Bücken.', 10, 'heimwerken', 'praktisch', '60-99', '', 'Schuhanzieher lang'),
   p('lupenleuchte', 'Kreuzstich-Stickpackung', '🧵 🌸', 'Vorgezeichnetes Motiv mit Garn – für entspannte Abende.', 15, 'kreativ', 'gemuetlich', '40-99', 'w', 'Kreuzstich Stickpackung'),
+  // Ostern (nur für Ostern, nicht beim Wichteln)
+  p('schokohase', 'Schoko-Osterhase', '🐰 🍫', 'Der Klassiker fürs Osternest – aus feiner Vollmilchschokolade.', 8, 'naschen', 'gemuetlich', '3-99', '', 'Schokolade Osterhase Geschenk'),
+  p('eierfarben', 'Ostereier-Färbeset', '🥚 🎨', 'Natürliche Farben und Sticker – Eier färben mit der ganzen Familie.', 8, 'kreativ', 'gemuetlich', '4-99', '', 'Ostereier Färbeset natürlich'),
+  p('osternest', 'Osternest mit Füllung', '🧺 🐣', 'Fertig gepacktes Nest mit Süßem und kleiner Überraschung.', 15, 'naschen', 'gemuetlich', '3-14', '', 'Osternest gefüllt Kinder'),
+  p('osterstrauch', 'Osterstrauch-Anhänger aus Holz', '🌿 🥚', 'Hasen, Eier und Blüten zum Aufhängen – dekoriert jeden Zweig.', 12, 'wohnen', 'gemuetlich', '14-99', '', 'Osteranhänger Holz Osterstrauch'),
+  p('osterbuch', 'Bilderbuch zu Ostern', '📖 🐇', 'Liebevoll illustrierte Ostergeschichte zum Vorlesen.', 12, 'lesen', 'gemuetlich', '2-7', '', 'Bilderbuch Ostern Kinder'),
+  p('osterbacken', 'Hasen-Backform-Set', '🧁 🐰', 'Ausstecher und Backform in Hasen- und Eiform für den Osterbrunch.', 15, 'kochen', 'gemuetlich', '8-99', '', 'Ostern Backform Ausstecher Hase'),
+  p('ostereiersuche', 'Ostereiersuche-Spiel mit Hinweiskarten', '🔎 🥚', 'Rätselkarten führen von Versteck zu Versteck – Schnitzeljagd zu Ostern.', 10, 'spiele', 'lustig', '4-12', '', 'Ostern Schatzsuche Kinder Hinweiskarten'),
+  p('osterkerze', 'Osterkerze mit Frühlingsmotiv', '🕯️ 🌷', 'Handbemalte Kerze – stimmungsvoll für den Ostertisch.', 15, 'wohnen', 'edel', '18-99', '', 'Osterkerze Frühling'),
+  p('ostermalbuch', 'Oster-Malbuch mit Stickern', '🖍️ 🐣', 'Hasen, Küken und Eier zum Ausmalen – für Kinder ab 3 Jahren.', 6, 'kreativ', 'gemuetlich', '3-8', '', 'Ostern Malbuch Kinder Sticker'),
+  p('hasenohren', 'Plüsch-Hasenohren-Haarreif', '🐰 🎀', 'Für Osterfotos und Eiersuche – sorgt garantiert für Lacher.', 6, 'humor', 'lustig', '3-99', '', 'Hasenohren Haarreif Plüsch'),
+  // Lehrer, Abschied & Einzug
+  p('lehrertasse', 'Tasse „Beste Lehrerin / bester Lehrer“', '☕ 🍎', 'Kleines Dankeschön zum Schuljahresende, das jeden Morgen erinnert.', 12, 'kaffee', 'gemuetlich', '25-99', '', 'Tasse Lehrer Geschenk Danke'),
+  p('lehrerstift', 'Gravierter Kugelschreiber', '🖊️ ✨', 'Hochwertiger Stift mit Danke-Gravur – praktisch und persönlich.', 15, 'kreativ', 'edel praktisch', '18-99', '', 'Kugelschreiber Gravur Lehrer Danke'),
+  p('abschiedsbuch', 'Abschiedsbuch zum Ausfüllen', '📒 👋', 'Jeder Kollege füllt eine Seite – die schönste Erinnerung an die gemeinsame Zeit.', 15, 'kreativ', 'gemuetlich', '18-99', '', 'Abschiedsbuch Kollegen Gästebuch'),
+  p('brotsalz', 'Brot-und-Salz-Set zum Einzug', '🍞 🧂', 'Der traditionelle Einzugsgruß – in hübscher Geschenkbox.', 20, 'kochen wohnen', 'gemuetlich', '18-99', '', 'Brot und Salz Geschenk Einzug'),
+  p('fussmatteeinzug', 'Fußmatte „Willkommen“', '🚪 🏡', 'Freundlicher Empfang an der neuen Haustür.', 20, 'wohnen', 'gemuetlich', '18-99', '', 'Fußmatte Willkommen Kokos'),
   // Valentinstag & Paare (nur für Valentinstag, nicht beim Wichteln)
   p('ewigerose', 'Ewige Rose im Glas', '🌹 ✨', 'Echte, haltbar gemachte Rose unter der Glaskuppel – blüht jahrelang.', 35, 'wohnen', 'edel', '16-99', '', 'Ewige Rose im Glas'),
   p('liebesgutscheine', 'Gutscheinheft für Paare', '💌 🎟️', 'Frühstück ans Bett, Massage, Filmabend – zum Einlösen, wann immer ihr wollt.', 8, 'kreativ', 'gemuetlich lustig', '16-99', '', 'Gutscheinheft für Paare'),
@@ -722,6 +739,12 @@ const PRODUCTS = [
   p('sternenkarte', 'Personalisierte Sternenkarte', '🌌 💫', 'Der Sternenhimmel eures besonderen Tages als Poster.', 30, 'wohnen', 'edel', '18-99', '', 'Sternenkarte personalisiert Poster'),
   p('herzkette', 'Kette mit Herzanhänger', '💖 ✨', 'Zarter Schmuck, der jeden Tag an dich erinnert.', 30, 'beauty', 'edel', '16-99', 'W', 'Kette Herz Anhänger Damen')
 ];
+
+// Oster-Ideen: nur für Ostern, nicht in Wichtel-Listen
+const EASTER = new Set(['schokohase', 'eierfarben', 'osternest', 'osterstrauch', 'osterbuch', 'osterbacken', 'ostereiersuche', 'osterkerze', 'ostermalbuch', 'hasenohren']);
+
+// Anlass-Ideen (Lehrer, Abschied, Einzug): nur auf ihren Seiten, nicht im Quiz/beim Wichteln
+const OCCASION = new Set(['lehrertasse', 'lehrerstift', 'abschiedsbuch', 'brotsalz', 'fussmatteeinzug']);
 
 // Romantische Ideen: nur für Valentinstag, nicht in Wichtel-Listen
 const LOVE = new Set(['ewigerose', 'liebesgutscheine', 'paarfragen', 'liebesbuch', 'paartassen', 'dateideen', 'rosenbaer', 'massagekerze', 'sternenkarte', 'herzkette']);

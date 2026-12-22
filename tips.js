@@ -162,5 +162,18 @@ module.exports = {
   schatzsuche: ['Für Kindergeburtstage und Ausflüge mit Kindern von 5 bis 12 Jahren.', 'Sets mit fertigen Rätseln sparen Vorbereitung. Die Schatzkiste kann mit Süßigkeiten gefüllt werden.'],
   schnitzmesser: ['Für Kinder ab etwa 8 Jahren, die gern draußen sind.', 'Eine abgerundete Spitze und ein Fingerschutz erhöhen die Sicherheit. Gemeinsam die ersten Schnitzversuche machen.'],
   teeei: ['Für Teetrinker mit Humor – eine kleine Aufmerksamkeit fürs Büro oder als Beigabe zu Tee.', 'Edelstahl oder lebensmittelechtes Silikon wählen. Für feine Teesorten sind Modelle mit kleinen Löchern besser.'],
-  schluesselbrett: ['Für alle, die morgens ihre Schlüssel suchen – ideal auch zum Einzug.', 'Modelle mit Ablage halten auch Post und Sonnenbrille. Holz passt zu fast jeder Einrichtung.']
+  schluesselbrett: ['Für alle, die morgens ihre Schlüssel suchen – ideal auch zum Einzug.', 'Modelle mit Ablage halten auch Post und Sonnenbrille. Holz passt zu fast jeder Einrichtung.'],
+  schokohase: ['Der Klassiker für Kinder, Patenkinder und alle Naschkatzen in der Familie.', 'Hohlfiguren sind leichter, als sie aussehen – bei Fairtrade- oder Bio-Schokolade lohnt sich ein Blick aufs Siegel. Kühl lagern, damit er nicht schmilzt.'],
+  osternest: ['Für Kinder von etwa 3 bis 12 Jahren – oder als fertiges Mitbringsel zum Osterbrunch.', 'Auf Allergene wie Nüsse achten. Ein Nest mit kleinem Spielzeug statt nur Süßem hält länger.'],
+  eierfarben: ['Für Familien mit Kindern, die zusammen basteln möchten.', 'Naturfarben aus Pflanzenextrakten sind unbedenklich, auch wenn die Eier gegessen werden. Weiße Eier werden am leuchtendsten.'],
+  ostereiersuche: ['Für Kinder von etwa 4 bis 10 Jahren – macht aus dem Eiersuchen eine Schnitzeljagd.', 'Bei jüngeren Kindern Karten mit Bildern statt Text wählen. Die Verstecke vorher ablaufen, damit nichts verloren geht.'],
+  osterbacken: ['Für alle, die gern backen – und für den gemeinsamen Osterbrunch.', 'Ausstecher aus Edelstahl sind langlebiger als Kunststoff. Für Kinder eignen sich große, einfache Formen.'],
+  lehrertasse: ['Als Dankeschön zum Schuljahresende oder Abschied aus der Kita.', 'Spülmaschinenfeste Motive halten länger. Mit einer Karte, auf der alle Kinder unterschreiben, wird es persönlich.'],
+  lehrerstift: ['Für Lehrkräfte, die viel korrigieren – praktisch und trotzdem persönlich.', 'Bei der Gravur einen kurzen Text wählen, etwa „Danke für alles!“. Einige Tage Lieferzeit für die Gravur einplanen.'],
+  pralinen: ['Für Kollegen, Lehrer und Gastgeber – ein Geschenk, das fast immer passt.', 'Auf Alkohol in der Füllung achten, wenn Kinder mitnaschen. Im Sommer lieber kühl verschicken lassen.'],
+  abschiedsbuch: ['Für Kollegen, die den Job wechseln oder in Rente gehen – jeder schreibt eine Seite.', 'Früh herumgeben, damit alle Zeit zum Schreiben haben. Fotos von Teamevents machen das Buch zur echten Erinnerung.'],
+  thermobecher: ['Für Pendler und alle, die ihren Kaffee mitnehmen – auch als Abschiedsgeschenk ins neue Büro.', 'Auslaufsicher und spülmaschinenfest sind die wichtigsten Punkte. Doppelwandiger Edelstahl hält am längsten warm.'],
+  brotsalz: ['Der traditionelle Gruß zum Einzug – steht für Wohlstand und dass es nie an etwas fehlt.', 'Ein frisches Brot vom Bäcker dazu macht es komplett. Ein schönes Salzgefäß bleibt lange in der Küche.'],
+  fussmatteeinzug: ['Für alle, die gerade ein neues Zuhause beziehen.', 'Kokosmatten sind robust für draußen, Baumwolle eher für innen. Vorher grob die Größe vor der Tür erfragen.'],
+  duftkerzen: ['Für alle, die es zu Hause gemütlich mögen – Freundin, Schwester oder Kollegin.', 'Sojawachs brennt sauberer als Paraffin. Lieber dezente Düfte wie Vanille oder Baumwolle wählen, wenn du den Geschmack nicht kennst.']
 };
