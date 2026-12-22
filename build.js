@@ -318,6 +318,25 @@ const ctaBand = `<section class="section"><div class="band"><div>
   <p>Sechs kurze Fragen zu Alter, Geschlecht, Interessen und Budget – und du bekommst Wichtelgeschenke, die wirklich passen.</p>
   <a href="/#/quiz" class="btn btn-ghost">Geschenk-Finder starten →</a></div><div class="band-art">✨</div></div></section>`;
 
+// Handverlesene Top 5 für Seiten ohne eigene Rangfolge
+const PICKS = {
+  '/wichtelgeschenke/': ['aermeldecke', 'escape', 'kraeuter', 'socken', 'popcornset'],
+  '/wichtelgeschenke/unter-5-euro/': ['duftteelichter', 'mitbringspiel', 'spruchtee', 'kakaostiel', 'handystaender'],
+  '/wichtelgeschenke/unter-10-euro/': ['socken', 'handwaermer', 'kartenspielklassiker', 'lesezeichen', 'teeei'],
+  '/wichtelgeschenke/unter-15-euro/': ['escape', 'puzzle1000', 'ruehrtasse', 'handwaermer', 'socken'],
+  '/wichtelgeschenke/unter-20-euro/': ['kraeuter', 'kaffeeset', 'escape', 'kirschkernkissen', 'popcornset'],
+  '/wichtelgeschenke/unter-30-euro/': ['aermeldecke', 'thermoskanne', 'kraeuter', 'mondlampe', 'kaffeeset'],
+  '/wichtelgeschenke/unter-50-euro/': ['aermeldecke', 'mondlampe', 'thermoskanne', 'btbox', 'kaffeeset'],
+  '/wichtelgeschenke/frauen/': ['handcreme', 'kirschkernkissen', 'teeset', 'badebomben', 'aermeldecke'],
+  '/wichtelgeschenke/maenner/': ['multitool', 'whiskysteine', 'craftbeer', 'flaschenoeffner', 'laserentfernung'],
+  '/wichtelgeschenke/kinder/': ['detektivset', 'experimentierkasten', 'legokinder', 'walkietalkie', 'mondlampe'],
+  '/wichtelgeschenke/teenager/': ['fotolichterkette', 'powerbank', 'mondlampe', 'btbox', 'duschlautsprecher'],
+  '/wichtelgeschenke/buero-kollegen/': ['tassenwaermer', 'glueckskekse', 'spruchtasse', 'newtonpendel', 'zengarten'],
+  '/wichtelgeschenke/schrottwichteln/': ['ruehrtasse', 'klopapier', 'riesengummibaer', 'glueckskekse', 'ofenhandschuh'],
+  '/wichtelgeschenke/last-minute/': ['socken', 'teeset', 'kaffeeset', 'puzzle1000', 'handwaermer']
+};
+const pickWarn = [];
+
 // Top 5 im Detail: für wen und worauf achten (Texte aus tips.js)
 const topDetail = (top, o) => {
   const rows = top.filter(p => TIPS[p.id]);
@@ -340,6 +359,8 @@ function writePage(url, html) {
 pages.forEach(pg => {
   const items = [...pg.items].sort((a, b) => a.pr - b.pr || a.n.localeCompare(b.n, 'de'));
   const subj = pg.subj || pg.h1.replace(/^Wichtelgeschenke\s*/, '').replace(/:.*$/, '') || 'für jeden';
+  const pick = PICKS[pg.url];
+  if (pick) { pg.rank = p => pick.includes(p.id) ? 100 - pick.indexOf(p.id) : 0; pick.filter(id => !pg.items.some(p => p.id === id)).forEach(id => pickWarn.push(pg.url + ':' + id)); }
   const top = [...pg.items].sort((a, b) => (pg.rank ? pg.rank(b) - pg.rank(a) : 0) || (b.u - a.u) || Math.abs(a.pr - 15) - Math.abs(b.pr - 15) || a.n.localeCompare(b.n, 'de')).slice(0, 5);
   top.forEach(p => TIPS[p.id] || missingTips.add(p.id));
   const cheap = items.slice(0, 3);
@@ -625,6 +646,7 @@ ${pages.map(p => `- [${p.h1}](${SITE}${p.url}): ${p.desc} Top-Ideen: ${p.top}.`)
 
 console.log(`✓ ${pages.length + 3} Seiten, sitemap.xml (${urls.length} URLs), robots.txt, llms.txt – ${PRODUCTS.length} Produkte – Domain: ${SITE}`);
 pages.forEach(p => console.log(`  ${String(p.items.length).padStart(3)}  ${p.url}`));
+if (pickWarn.length) console.warn('⚠ Top-Auswahl nicht auf der Seite: ' + pickWarn.join(', '));
 if (missingTips.size) console.warn('⚠ Top-Ideen ohne Text in tips.js: ' + [...missingTips].join(', '));
 if (SITE.includes('DEINE-DOMAIN')) console.warn('⚠ In data.js noch siteUrl auf deine echte Domain setzen und erneut "node build.js" ausführen.');
 if (/^DEINE|https?:/i.test(CONFIG.tag)) console.warn('⚠ In data.js noch die Amazon-Tracking-ID (z. B. name-21) eintragen.');
