@@ -315,9 +315,16 @@ add({ ...GIFT, url: '/geschenkideen/freund/', name: '💙 Für den Freund', h1: 
   intro: 'Dein Freund sagt, er wünscht sich nichts? Diese Ideen kommen trotzdem an: Genuss wie Whisky und Craft-Beer, praktische Gadgets und Geschenke für gemeinsame Zeit zu zweit. Bei Kleidung führen die Links direkt zu Herrenmodellen.',
   items: BF });
 
+/* ---------- Berufe & Bau (Inhalte in berufe.js) ---------- */
+for (const b of require('./berufe.js')) {
+  const items = b.ids.map(id => byId(id) || (() => { throw new Error(`berufe.js: unbekannte Idee ${id} (${b.slug})`); })());
+  add({ ...GIFT, group: 'job', url: `/geschenkideen/${b.slug}/`, name: b.name, h1: b.h1, subj: b.subj, noun: ['Geschenk', 'Geschenke'], o: { age: 40 },
+    title: b.title(items.length), desc: b.desc(items.length, range(items)), intro: b.intro, rank: topRank(b.ids.slice(0, 5), () => 0), items, guide: b.guide, faqs: b.faqs });
+}
+
 /* ---------- Bausteine ---------- */
 const GROUPS = [['budget', 'Budget'], ['who', 'Für wen'], ['anlass', 'Anlass'], ['interest', 'Interessen']];
-const GIFT_GROUPS = [['gift', 'Ganzjährig']];
+const GIFT_GROUPS = [['gift', 'Ganzjährig'], ['job', 'Berufe & Bau']];
 const pillNav = (cur, groups = cur && cur.kind === 'gift' ? GIFT_GROUPS : GROUPS) => `<div class="pill-groups">${groups.map(([g, label]) => `<div class="pill-group"><span class="pg-label">${label}</span><div class="pills static-pills">${pages.filter(x => x.group === g).map(x => `<a class="pill ${x === cur ? 'on' : ''}" href="${x.url}">${x.emoji ? x.emoji + ' ' : ''}${esc(x.name)}</a>`).join('')}</div></div>`).join('')}</div>`;
 const FOOTER_LINKS = pages.filter(p => p.group !== 'interest').concat(pages.filter(p => p.group === 'interest').slice(0, 8));
 
@@ -458,10 +465,11 @@ pages.forEach(pg => {
     [`Wie viel kostet ein ${noun} ${subj}?`, `Die Ideen auf dieser Seite kosten ungefähr ${range(items)}. ${under(10)} davon liegen bei bis zu 10 €, ${under(20)} bei bis zu 20 €. Die Preise sind ungefähre Richtwerte und schwanken bei Amazon je nach Variante.`],
     [`Was sind günstige ${nounPl} ${subj}?`, `Die günstigsten Ideen sind ${list(cheap)}.`]
   ];
+  if (pg.faqs) faq.unshift(...pg.faqs);
   pg.faq = faq; pg.top = list(top); pg.topItems = top; pg.count = items.length; pg.minPr = items[0].pr;
   const [hubName, hubUrl] = gift ? ['Geschenkideen', '/geschenkideen/'] : ['Wichtelgeschenke', '/wichtelgeschenke/'];
   const trail = pg.url === hubUrl ? [['Start', '/'], [hubName, hubUrl]] : [['Start', '/'], [hubName, hubUrl], [pg.name.replace(/^\W+\s/u, ''), pg.url]];
-  const tips = gift ? `<h2>Tipps für das passende Geschenk</h2>
+  const tips = pg.guide ? pg.guide : gift ? `<h2>Tipps für das passende Geschenk</h2>
     <ul>
       <li><strong>Interessen zuerst:</strong> Ein kleines Geschenk zum Hobby wirkt persönlicher als ein teures ohne Bezug.</li>
       <li><strong>Wunschliste fragen:</strong> Mit der <a href="/#/wunschliste">Wunschliste</a> kann sich jede Person etwas aussuchen und den Link teilen.</li>

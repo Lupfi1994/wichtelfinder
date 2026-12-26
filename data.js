@@ -728,6 +728,44 @@ const PRODUCTS = [
   p('abschiedsbuch', 'Abschiedsbuch zum Ausfüllen', '📒 👋', 'Jeder Kollege füllt eine Seite – die schönste Erinnerung an die gemeinsame Zeit.', 15, 'kreativ', 'gemuetlich', '18-99', '', 'Abschiedsbuch Kollegen Gästebuch'),
   p('brotsalz', 'Brot-und-Salz-Set zum Einzug', '🍞 🧂', 'Der traditionelle Einzugsgruß – in hübscher Geschenkbox.', 20, 'kochen wohnen', 'gemuetlich', '18-99', '', 'Brot und Salz Geschenk Einzug'),
   p('fussmatteeinzug', 'Fußmatte „Willkommen“', '🚪 🏡', 'Freundlicher Empfang an der neuen Haustür.', 20, 'wohnen', 'gemuetlich', '18-99', '', 'Fußmatte Willkommen Kokos'),
+  // Berufe & Bau (nur auf den Berufs-Seiten, nicht beim Wichteln – siehe berufe.js)
+  p('brueckenbausatz', 'Brücken-Bausatz aus Holz', '🌉 🧩', 'Eine Bogenbrücke nach Leonardo da Vinci, die ohne Leim und Nägel hält – Statik zum Anfassen.', 25, 'kreativ technik', 'lustig edel', '18-99', '', 'Leonardo da Vinci Brücke Bausatz Holz'),
+  p('baunotiz', 'Wetterfestes Notizbuch', '📓 🌧️', 'Papier, auf dem man auch bei Regen schreiben kann – für Notizen auf der Baustelle.', 15, 'outdoor', 'praktisch', '18-99', '', 'wasserfestes Notizbuch outdoor'),
+  p('bauwerkebuch', 'Bildband über Brücken und Bauwerke', '📚 🌉', 'Große Ingenieurleistungen in Bildern – zum Blättern und Staunen.', 35, 'lesen', 'edel', '18-99', '', 'Bildband Brücken Bauwerke Ingenieurbaukunst'),
+  p('bautasse', 'Tasse „Bauleiter“', '☕ 👷', 'Für den ersten Kaffee im Baubüro – mit Spruch rund um die Baustelle.', 14, 'kaffee humor', 'lustig', '18-99', '', 'Tasse Bauleiter Bauingenieur Geschenk'),
+  p('massstab', 'Dreikant-Maßstab aus Aluminium', '📐 ✏️', 'Sechs Maßstäbe auf einem Lineal – der Klassiker zum Ablesen von Plänen.', 12, 'kreativ', 'praktisch edel', '18-99', '', 'Dreikantmaßstab Aluminium Architekt'),
+  p('tieflochmarker', 'Tieflochmarker-Set', '✏️ 🔩', 'Markiert Bohrlöcher auch durch dicke Bauteile – mit Ersatzminen.', 12, 'heimwerken', 'praktisch', '18-99', '', 'Tieflochmarker Set mit Minen'),
+  p('zollstockname', 'Zollstock mit Namen', '📏 ✍️', 'Zwei Meter, die garantiert zum richtigen Besitzer zurückfinden – mit Name oder Datum.', 12, 'heimwerken', 'praktisch gemuetlich', '18-99', '', 'Zollstock personalisiert mit Namen'),
+  p('betonuhr', 'Tischuhr aus Beton', '🕰️ 🧱', 'Schlichte Uhr in Betonoptik für Schreibtisch oder Regal.', 30, 'wohnen', 'edel', '18-99', '', 'Tischuhr Beton Design'),
+  p('architekturmodell', 'Klemmbaustein-Modell berühmter Bauwerke', '🏛️ 🧱', 'Skyline oder Wahrzeichen zum Selberbauen – danach Deko fürs Büro.', 45, 'kreativ wohnen', 'edel', '18-99', '', 'Klemmbausteine Architektur Skyline Modell'),
+  p('skizzenrolle', 'Skizzenpapier-Rolle', '📜 ✏️', 'Transparentes Papier zum Entwerfen und Überzeichnen – im Studio ständig in Gebrauch.', 15, 'kreativ', 'praktisch', '18-99', '', 'Skizzenpapier Rolle transparent Architekt'),
+  p('fineliner', 'Fineliner-Set in Schwarz', '🖊️ 📐', 'Verschiedene Strichstärken für Skizzen, Pläne und Notizen.', 15, 'kreativ', 'praktisch', '18-99', '', 'Fineliner Set schwarz verschiedene Strichstärken'),
+  p('architekturbuch', 'Bildband über moderne Architektur', '📖 🏢', 'Häuser und Ideen aus aller Welt – für Couchtisch und Büro.', 35, 'lesen wohnen', 'edel', '18-99', '', 'Bildband moderne Architektur'),
+  p('stadtplanposter', 'Stadtplan-Poster', '🗺️ 🏙️', 'Die Lieblingsstadt als grafischer Schwarzplan – schlicht und persönlich.', 20, 'wohnen reisen', 'edel', '18-99', '', 'Stadtplan Poster schwarz weiß'),
+  p('notizklar', 'Punktraster-Notizbuch', '📔 ⚫', 'Gepunktete Seiten für Skizzen und Notizen, fester Einband ohne Schnickschnack.', 15, 'kreativ', 'praktisch edel', '18-99', '', 'Notizbuch dotted A5 Hardcover schwarz'),
+  p('gehoerschutz', 'Gehörschutz mit Bluetooth', '🎧 🔊', 'Dämpft Maschinenlärm und spielt dabei Musik oder Podcasts.', 50, 'technik heimwerken', 'praktisch', '18-99', '', 'Gehörschutz Bluetooth Radio'),
+  p('handbalsam', 'Balsam für raue Hände', '🧴 🤲', 'Reichhaltige Pflege für beanspruchte, rissige Haut.', 10, 'beauty', 'praktisch', '18-99', '', 'Handbalsam rissige Hände Handwerker'),
+  p('zimmermannsstift', 'Zimmermannsbleistifte im Set', '✏️ 🪵', 'Rollen nicht weg und schreiben auf Holz und Stein – oft auch mit Gravur zu haben.', 10, 'heimwerken', 'praktisch', '18-99', '', 'Zimmermannsbleistift Set'),
+  p('lunchbox', 'Lunchbox mit Fächern', '🍱 🥪', 'Auslaufsicher und unterteilt – für eine Pause, die den Namen verdient.', 20, 'kochen', 'praktisch', '18-99', '', 'Lunchbox Edelstahl auslaufsicher Fächer'),
+  p('bautagebuch', 'Bautagebuch für Bauherren', '📒 🏗️', 'Vom ersten Spatenstich bis zum Einzug: Platz für Fotos, Termine und Pannen.', 18, 'kreativ', 'gemuetlich', '18-99', '', 'Bautagebuch Hausbau Bauherren'),
+  p('obstbaum', 'Obstbaum zum Einpflanzen', '🍎 🌳', 'Wächst mit dem neuen Zuhause mit und trägt irgendwann eigene Früchte.', 35, 'garten', 'gemuetlich edel', '18-99', '', 'Apfelbaum Pflanze Säulenobst'),
+  p('hausnummer', 'Hausnummer aus Edelstahl', '🏠 🔢', 'Das Erste, was am neuen Haus hängt – schlicht und wetterfest.', 20, 'wohnen', 'edel praktisch', '18-99', '', 'Hausnummer Edelstahl modern'),
+  p('bauspardose', 'Spardose „Hausbau“', '🐷 🏠', 'Fürs Baubudget: ein Haus zum Füttern, ideal für ein Geldgeschenk.', 15, 'wohnen', 'lustig', '18-99', '', 'Spardose Haus Hausbau Geldgeschenk'),
+  p('schluesselhaus', 'Schlüsselanhänger „Unser Zuhause“', '🔑 🏡', 'Für den Moment, in dem der neue Schlüssel zum ersten Mal passt.', 12, 'wohnen', 'gemuetlich', '18-99', '', 'Schlüsselanhänger Haus Einzug personalisiert'),
+  p('ansteckuhr', 'Ansteckuhr für die Pflege', '⌚ 🩺', 'Hängt an der Kleidung statt am Handgelenk – hygienisch und gut ablesbar.', 12, 'wellness', 'praktisch', '18-99', '', 'Schwesternuhr Ansteckuhr Pflege Silikon'),
+  p('taschenorganizer', 'Kitteltaschen-Organizer', '🩹 🖊️', 'Schere, Stifte und Lampe griffbereit in der Kasacktasche.', 12, 'wellness', 'praktisch', '18-99', '', 'Kitteltaschen Organizer Pflege'),
+  p('pflegetasse', 'Tasse für Pflegekräfte', '☕ 💉', 'Mit Spruch aus dem Stationsalltag – für die Pause, falls sie stattfindet.', 14, 'kaffee humor', 'lustig', '18-99', '', 'Tasse Krankenschwester Pflegekraft Geschenk'),
+  p('schlafmaskepflege', '3D-Schlafmaske für den Nachtdienst', '😴 🌙', 'Drückt nicht auf die Augen und hält das Tageslicht nach der Nachtschicht draußen.', 12, 'wellness', 'praktisch', '18-99', '', '3D Schlafmaske lichtdicht'),
+  p('loeschfahrzeug', 'Modell-Löschfahrzeug', '🚒 🏆', 'Detailgetreues Feuerwehrauto für Vitrine oder Schreibtisch.', 35, 'technik', 'edel', '18-99', '', 'Feuerwehr Modellauto Löschfahrzeug Sammler'),
+  p('feuerwehrhandtuch', 'Handtuch im Feuerwehr-Design', '🚿 🚒', 'Für Wache, Sport und Freibad – verwechseln ausgeschlossen.', 18, 'sport', 'lustig praktisch', '18-99', '', 'Feuerwehr Handtuch Duschtuch'),
+  p('feuerwehroeffner', 'Flaschenöffner im Feuerwehr-Design', '🍺 🚒', 'Kleiner Helfer für den Kameradschaftsabend.', 12, 'drinks', 'lustig', '18-99', '', 'Feuerwehr Flaschenöffner'),
+  p('feuerwehrtasse', 'Feuerwehr-Tasse', '☕ 🚒', 'Hält den Kaffee bereit, bis der Melder geht.', 14, 'kaffee', 'lustig', '18-99', '', 'Tasse Feuerwehrmann Feuerwehrfrau Geschenk'),
+  p('traktormodell', 'Traktor-Modell für Sammler', '🚜 🏆', 'Schlepper im Maßstab 1:32 – am schönsten passend zur Marke auf dem Hof.', 40, 'technik', 'edel', '18-99', '', 'Traktor Modell 1:32'),
+  p('lichtmuetze', 'Mütze mit LED-Licht', '🧢 🔦', 'Warme Ohren und beide Hände frei – aufladbar per USB.', 15, 'outdoor', 'praktisch', '18-99', '', 'Mütze mit LED Licht USB'),
+  p('wetterstation', 'Funk-Wetterstation', '🌦️ 📡', 'Temperatur, Luftfeuchte und Vorhersage mit Außensensor.', 40, 'technik garten', 'praktisch', '18-99', '', 'Funk Wetterstation Außensensor'),
+  p('traktorbrett', 'Frühstücksbrettchen mit Traktor', '🍞 🚜', 'Holzbrett mit Traktor-Motiv, oft auch mit Namen gravierbar.', 18, 'kochen', 'gemuetlich', '18-99', '', 'Frühstücksbrettchen Traktor Gravur'),
+  p('landwirttasse', 'Tasse „Landwirt“', '☕ 🚜', 'Für den Kaffee vor dem ersten Stallrundgang.', 14, 'kaffee', 'lustig', '18-99', '', 'Tasse Landwirt Bauer Geschenk'),
+  p('regenmesser', 'Regenmesser für den Garten', '🌧️ 📏', 'Zeigt genau, was wirklich vom Himmel kam.', 12, 'garten', 'praktisch', '18-99', '', 'Regenmesser Garten'),
   // Valentinstag & Paare (nur für Valentinstag, nicht beim Wichteln)
   p('ewigerose', 'Ewige Rose im Glas', '🌹 ✨', 'Echte, haltbar gemachte Rose unter der Glaskuppel – blüht jahrelang.', 35, 'wohnen', 'edel', '16-99', '', 'Ewige Rose im Glas'),
   p('liebesgutscheine', 'Gutscheinheft für Paare', '💌 🎟️', 'Frühstück ans Bett, Massage, Filmabend – zum Einlösen, wann immer ihr wollt.', 8, 'kreativ', 'gemuetlich lustig', '16-99', '', 'Gutscheinheft für Paare'),
@@ -744,8 +782,9 @@ const PRODUCTS = [
 // Oster-Ideen: nur für Ostern, nicht in Wichtel-Listen
 const EASTER = new Set(['schokohase', 'eierfarben', 'osternest', 'osterstrauch', 'osterbuch', 'osterbacken', 'ostereiersuche', 'osterkerze', 'ostermalbuch', 'hasenohren']);
 
-// Anlass-Ideen (Lehrer, Abschied, Einzug): nur auf ihren Seiten, nicht im Quiz/beim Wichteln
-const OCCASION = new Set(['lehrertasse', 'lehrerstift', 'abschiedsbuch', 'brotsalz', 'fussmatteeinzug']);
+// Anlass- und Berufs-Ideen (Lehrer, Abschied, Einzug, Berufe & Bau): nur auf ihren Seiten, nicht im Quiz/beim Wichteln
+const OCCASION = new Set(['lehrertasse', 'lehrerstift', 'abschiedsbuch', 'brotsalz', 'fussmatteeinzug',
+  'brueckenbausatz', 'baunotiz', 'bauwerkebuch', 'bautasse', 'massstab', 'tieflochmarker', 'zollstockname', 'betonuhr', 'architekturmodell', 'skizzenrolle', 'fineliner', 'architekturbuch', 'stadtplanposter', 'notizklar', 'gehoerschutz', 'handbalsam', 'zimmermannsstift', 'lunchbox', 'bautagebuch', 'obstbaum', 'hausnummer', 'bauspardose', 'schluesselhaus', 'ansteckuhr', 'taschenorganizer', 'pflegetasse', 'schlafmaskepflege', 'loeschfahrzeug', 'feuerwehrhandtuch', 'feuerwehroeffner', 'feuerwehrtasse', 'traktormodell', 'lichtmuetze', 'wetterstation', 'traktorbrett', 'landwirttasse', 'regenmesser']);
 
 // Romantische Ideen: nur für Valentinstag, nicht in Wichtel-Listen
 const LOVE = new Set(['ewigerose', 'liebesgutscheine', 'paarfragen', 'liebesbuch', 'paartassen', 'dateideen', 'rosenbaer', 'massagekerze', 'sternenkarte', 'herzkette']);

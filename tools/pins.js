@@ -13,6 +13,10 @@ data.push({ url: '/wichtel-generator/', h1: 'Wichteln online auslosen', custom: 
   top: [['🎲', 'Namen eintragen'], ['🚫', 'Ausschlüsse festlegen'], ['🔗', 'Links per WhatsApp teilen'], ['🤫', 'Jeder sieht nur seinen Partner'], ['📝', 'Wunschliste teilen']].map(([e, n]) => ({ e, n, t: '#E5EFE8' })),
   desc: 'Wichteln online auslosen: kostenlos und ohne Anmeldung. Namen eintragen, Ausschlüsse festlegen, geheime Links per WhatsApp verschicken – plus Wunschliste und Geschenkideen.' });
 
+// ONLY=<Regex> erzeugt nur passende Pins (Nachschub, 1 pro Tag um 12 Uhr) in eine eigene CSV
+const ONLY = process.env.ONLY && new RegExp(process.env.ONLY);
+if (ONLY) data.splice(0, data.length, ...data.filter(p => ONLY.test(p.url)));
+
 const board = u =>
   /valentinstag|jahrestag|freundin|freund\//.test(u) ? 'Geschenke für Partner & Valentinstag'
   : /muttertag|vatertag|oma|opa/.test(u) ? 'Geschenke für Mama, Papa, Oma & Opa'
@@ -55,6 +59,7 @@ h1{max-width:860px;font-family:Lora,'Noto Color Emoji';font-size:${size}px;line-
 };
 
 const slug = u => u.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'start';
+const CSV = process.env.CSV || 'pinterest-upload.csv';
 const csvCell = s => `"${String(s).replace(/"/g, '""')}"`;
 
 (async () => {
@@ -73,15 +78,16 @@ const csvCell = s => `"${String(s).replace(/"/g, '""')}"`;
     await page.evaluate(() => document.fonts.ready);
     // Überschrift einpassen (lange Einzelwörter), Liste bei Bedarf kürzen
     await page.evaluate(() => { const h = document.querySelector('h1'); let f = parseFloat(getComputedStyle(h).fontSize); while (h.scrollWidth > h.clientWidth && f > 40) { f -= 2; h.style.fontSize = f + 'px'; } });
+    await page.evaluate(() => { const f = document.querySelector('.foot'), l = document.querySelector('.list'); for (let p = 24; p > 8 && f.getBoundingClientRect().bottom > 1446; p -= 2) { l.style.gap = p - 6 + 'px'; l.querySelectorAll('.item').forEach(i => { i.style.paddingTop = i.style.paddingBottom = p - 6 + 'px'; }); } });
     await page.evaluate(() => { const l = document.querySelector('.list'); while (document.body.scrollHeight > 1500 && l.children.length > 3) l.lastElementChild.remove(); });
     await page.screenshot({ path: path.join(ROOT, file), type: 'jpeg', quality: 86 });
-    const d = new Date(start); d.setDate(start.getDate() + Math.floor(i / 2)); d.setHours(i % 2 ? 20 : 18);
+    const d = new Date(start); d.setDate(start.getDate() + (ONLY ? i : Math.floor(i / 2))); d.setHours(ONLY ? 12 : i % 2 ? 20 : 18);
     const title = (pg.custom ? pg.h1 + ' – kostenlos & ohne Anmeldung' : pg.h1.split(':')[0] + ` – ${pg.count} Ideen`).slice(0, 100);
     const kw = pg.h1.split(':')[0].replace(/&/g, ',').split(/,| und /).map(s => s.trim()).filter(Boolean).concat(pg.gift ? ['Geschenkideen', 'Geschenk'] : ['Wichteln', 'Wichtelgeschenke']).join(', ');
     rows.push([title, `${SITE}/${file}`, board(pg.url), '', pg.desc.slice(0, 500), SITE + pg.url, d.toISOString().slice(0, 19), kw]);
   }
   fs.unlinkSync(path.join(ROOT, '_pins', 'tmp.html'));
-  fs.writeFileSync(path.join(ROOT, '_pins', 'pinterest-upload.csv'), rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n');
+  fs.writeFileSync(path.join(ROOT, '_pins', CSV), rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n');
   await br.close();
-  console.log(`✓ ${data.length} Pins → pins/, CSV → _pins/pinterest-upload.csv`);
+  console.log(`✓ ${data.length} Pins → pins/, CSV → _pins/${CSV}`);
 })();
